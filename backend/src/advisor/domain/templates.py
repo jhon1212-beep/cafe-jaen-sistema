@@ -40,7 +40,12 @@ def _live_price(data: dict[str, Any]) -> str:
         direction = "subió" if change > 0 else "bajó"
         change_pct = percent(abs(data["change_pct"]))
         text += f"; {direction} S/ {soles(abs(change))} ({change_pct} %) frente al cierre anterior"
-    if not data.get("market_open", True):
+    if data.get("market_holiday"):
+        text += (
+            f". Hoy la bolsa no negocia por feriado en EE. UU. ({data['market_holiday']}): "
+            "es el último precio registrado"
+        )
+    elif not data.get("market_open", True):
         text += ". La bolsa está cerrada: es el último precio registrado"
     text += f". Fuente: {', '.join(data['sources'])}."
     estimates = data.get("local_estimates", [])
@@ -97,6 +102,8 @@ def _local_prices(data: dict[str, Any]) -> str:
     """Último precio que pagó cada cooperativa por tipo de café (lo anota el equipo)."""
     latest: dict[tuple[str, str], dict[str, Any]] = {}
     for item in data.get("observations", []):
+        if item.get("quality") not in (None, "regular"):
+            continue  # se compara el precio de referencia (calidad regular), como el estimado
         key = (item["cooperative"], item["coffee_type"])
         if key not in latest or item["observed_at"] > latest[key]["observed_at"]:
             latest[key] = item

@@ -118,6 +118,8 @@ def build_admin_market_router(
                 "pagado_soles_quintal_pergamino_55_2kg",
                 "bolsa_soles_quintal_cafe_verde_46kg",
                 "porcentaje_de_la_bolsa",
+                "calidad",
+                "rendimiento_pct",
                 "sintetico",
             ]
             rows = [
@@ -129,6 +131,8 @@ def build_admin_market_router(
                     o.paid_soles,
                     o.exchange_soles,
                     round(o.ratio * 100, 1),
+                    o.quality.value if o.quality else "",
+                    o.yield_pct if o.yield_pct is not None else "",
                     "si" if is_synthetic(o.cooperative) else "no",
                 ]
                 for o in _handle(lambda: exports.observations(start, end))

@@ -148,6 +148,25 @@ def test_only_the_team_can_record_cooperative_prices(
     assert live["local_estimates"][0]["estimated_soles"] == 900.0
 
 
+def test_team_records_quality_and_yield_of_a_buyer_price(
+    client: TestClient, admin_headers: dict[str, str]
+) -> None:
+    body = {
+        "cooperative": "Coop. A",
+        "coffee_type": "convencional",
+        "paid_soles": 1050,
+        "quality": "bueno",
+        "yield_pct": 75,
+    }
+
+    recorded = client.post("/api/admin/local-prices", json=body, headers=admin_headers)
+    listed = client.get("/api/admin/local-prices", headers=admin_headers).json()
+
+    assert recorded.status_code == 201
+    assert listed["observations"][0]["quality"] == "bueno"
+    assert listed["observations"][0]["yield_pct"] == 75.0
+
+
 def test_team_downloads_cooperative_prices_as_csv(
     client: TestClient,
     auth_headers: dict[str, str],

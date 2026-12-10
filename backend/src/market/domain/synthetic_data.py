@@ -18,6 +18,7 @@ from market.domain.local_price import (
     SYNTHETIC_MARK,
     CoffeeType,
     LocalPriceObservation,
+    Quality,
     is_synthetic,
 )
 from market.domain.quintal_price import TWO_DECIMALS
@@ -67,6 +68,13 @@ def generate_observations(
                 paid = (day.exchange_soles * Decimal(str(ratio))).quantize(TWO_DECIMALS)
                 moment = day.moment + timedelta(minutes=rng.randint(0, 300))
                 observations.append(
-                    LocalPriceObservation(moment, name, coffee_type, paid, day.exchange_soles)
+                    LocalPriceObservation(
+                        moment,
+                        name,
+                        coffee_type,
+                        paid,
+                        day.exchange_soles,
+                        quality=Quality.REGULAR,
+                    )
                 )
     return observations

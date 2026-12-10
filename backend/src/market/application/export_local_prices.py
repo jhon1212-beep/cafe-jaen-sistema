@@ -60,7 +60,8 @@ class ExportLocalPrices:
     def daily(self, start: date, end: date) -> list[DailyLocalPrice]:
         latest: dict[tuple[date, CoffeeType, str], LocalPriceObservation] = {}
         for o in self.observations(start, end):
-            if not is_synthetic(o.cooperative):
+            # Solo la calidad de referencia (regular): es la que se compara con el estimado
+            if not is_synthetic(o.cooperative) and o.is_reference:
                 latest[(self.day_of(o), o.coffee_type, o.cooperative)] = o  # gana el más reciente
         groups: dict[tuple[date, CoffeeType], list[Decimal]] = {}
         for (day, coffee_type, _), o in latest.items():

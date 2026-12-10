@@ -4,7 +4,7 @@ from decimal import Decimal, InvalidOperation
 
 from market.application.get_live_price import GetLivePrice
 from market.domain.errors import InvalidLocalPriceError
-from market.domain.local_price import CoffeeType, LocalPriceObservation
+from market.domain.local_price import CoffeeType, LocalPriceObservation, Quality
 from market.domain.ports.cooperative_repository import CooperativeRepository
 from market.domain.ports.price_repository import PriceRepository
 from shared.domain.ports.clock import Clock
@@ -17,6 +17,8 @@ class RecordLocalPriceCommand:
     cooperative: str
     coffee_type: str
     paid_soles: str
+    quality: str = Quality.REGULAR.value
+    yield_pct: str | None = None
 
 
 class RecordLocalPrice:
@@ -38,8 +40,12 @@ class RecordLocalPrice:
         try:
             coffee_type = CoffeeType(command.coffee_type)
             paid = Decimal(command.paid_soles)
+            quality = Quality(command.quality)
+            yield_pct = Decimal(command.yield_pct) if command.yield_pct else None
         except (ValueError, InvalidOperation):
-            raise InvalidLocalPriceError("Revisa el tipo de café y el precio") from None
+            raise InvalidLocalPriceError(
+                "Revisa el tipo de café, la calidad, el precio y el rendimiento"
+            ) from None
         # Solo cooperativas del catálogo: así el nombre se escribe siempre igual
         cooperative = self._cooperatives.get_by_name(command.cooperative.strip())
         if cooperative is None or not cooperative.active:
@@ -47,7 +53,13 @@ class RecordLocalPrice:
         # El porcentaje solo tiene sentido con la bolsa de ese mismo momento
         exchange = self._get_live_price.execute().price.soles
         observation = LocalPriceObservation(
-            self._clock.now(), cooperative.name, coffee_type, paid, exchange
+            self._clock.now(),
+            cooperative.name,
+            coffee_type,
+            paid,
+            exchange,
+            quality=quality,
+            yield_pct=yield_pct,
         )
         return self._repository.add_local_observation(observation)
 

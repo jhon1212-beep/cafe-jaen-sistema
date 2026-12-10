@@ -24,6 +24,19 @@ FEW_OBSERVATIONS = 3  # con menos, la app avisa que el estimado tiene pocos dato
 SYNTHETIC_MARK = "sintético"  # marca de los precios de demostración
 
 
+MIN_YIELD = Decimal("50")  # rendimiento (%) razonable del pergamino; fuera, error al escribir
+MAX_YIELD = Decimal("95")
+
+
+class Quality(StrEnum):
+    """Calidad con que los compradores de Jaén clasifican el pergamino («bueno, regular,
+    corriente»). El estimado usa la calidad regular, que es la condición de referencia."""
+
+    GOOD = "bueno"
+    REGULAR = "regular"
+    COMMON = "corriente"
+
+
 class CoffeeType(StrEnum):
     """Tipos de café que el caficultor puede filtrar (cada uno con su propio porcentaje)."""
 
@@ -42,6 +55,8 @@ class LocalPriceObservation:
     paid_soles: Decimal  # S/ por quintal que paga la cooperativa al productor
     exchange_soles: Decimal  # precio de la bolsa en S/ por quintal en ese momento
     id: int | None = None  # lo asigna la base de datos; sirve para corregir o borrar
+    quality: Quality | None = None  # None: precio anotado antes de registrar la calidad
+    yield_pct: Decimal | None = None  # rendimiento (%) que informó el comprador, si lo dio
 
     def __post_init__(self) -> None:
         if not self.cooperative.strip():
@@ -53,6 +68,15 @@ class LocalPriceObservation:
                 f"El precio equivale al {self.ratio * 100:.0f} % de la bolsa: "
                 "revisa si está bien escrito"
             )
+        if self.yield_pct is not None and not MIN_YIELD <= self.yield_pct <= MAX_YIELD:
+            raise InvalidLocalPriceError(
+                f"El rendimiento debe estar entre {MIN_YIELD} % y {MAX_YIELD} %"
+            )
+
+    @property
+    def is_reference(self) -> bool:
+        """Calidad regular (o sin registrar): la que se usa para el estimado en Jaén."""
+        return self.quality in (None, Quality.REGULAR)
 
     @property
     def ratio(self) -> Decimal:
@@ -87,7 +111,8 @@ class LocalPriceEstimator:
     ) -> list[LocalEstimate]:
         estimates = []
         for coffee_type in CoffeeType:
-            own = [o for o in observations if o.coffee_type is coffee_type]
+            # Solo la calidad de referencia: mezclar «bueno» y «corriente» movería el estimado
+            own = [o for o in observations if o.coffee_type is coffee_type and o.is_reference]
             if not own:
                 continue  # sin precios anotados para ese tipo no se inventa un estimado
             # La mediana no se deja llevar por un precio raro cuando hay pocos datos

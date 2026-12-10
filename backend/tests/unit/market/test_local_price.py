@@ -8,7 +8,12 @@ import pytest
 from market.application.get_live_price import GetLivePrice
 from market.application.record_local_price import RecordLocalPrice, RecordLocalPriceCommand
 from market.domain.errors import InvalidLocalPriceError
-from market.domain.local_price import CoffeeType, LocalPriceEstimator, LocalPriceObservation
+from market.domain.local_price import (
+    CoffeeType,
+    LocalPriceEstimator,
+    LocalPriceObservation,
+    Quality,
+)
 from market.domain.market_hours import MarketHours
 from market.domain.quintal_price import PriceConverter
 from tests.fakes import (
@@ -132,3 +137,45 @@ def test_live_price_estimate_moves_with_the_exchange_and_ignores_old_prices(
     # 900 / 1140 = 78,947 % de la bolsa actual (S/ 1178,92 con 310 ¢/lb)
     expected = price.price.soles * Decimal(900) / Decimal(1140)
     assert estimate.estimated_soles == expected.quantize(Decimal("0.01"))
+
+
+def test_record_keeps_quality_and_yield(repository: InMemoryPriceRepository) -> None:
+    live_price = GetLivePrice(repository, PriceConverter(), MarketHours(), CLOCK)
+    record = RecordLocalPrice(repository, live_price, CATALOG, CLOCK)
+
+    saved = record.execute(
+        RecordLocalPriceCommand("Coop. A", "convencional", "1050", "bueno", "75")
+    )
+
+    assert saved.quality is Quality.GOOD and saved.yield_pct == Decimal("75")
+
+
+@pytest.mark.parametrize(("quality", "yield_pct"), [("excelente", None), ("regular", "120")])
+def test_record_rejects_unknown_quality_or_odd_yield(
+    repository: InMemoryPriceRepository, quality: str, yield_pct: str | None
+) -> None:
+    live_price = GetLivePrice(repository, PriceConverter(), MarketHours(), CLOCK)
+
+    with pytest.raises(InvalidLocalPriceError):
+        RecordLocalPrice(repository, live_price, CATALOG, CLOCK).execute(
+            RecordLocalPriceCommand("Coop. A", "convencional", "1000", quality, yield_pct)
+        )
+
+
+def test_estimate_uses_only_the_reference_quality() -> None:
+    def graded(paid: str, quality: Quality | None) -> LocalPriceObservation:
+        return LocalPriceObservation(
+            NOW, "Coop. A", CoffeeType.CONVENTIONAL, Decimal(paid), Decimal("1000"), quality=quality
+        )
+
+    observations = [
+        graded("1050", Quality.GOOD),
+        graded("1000", Quality.REGULAR),
+        graded("990", None),  # anotado antes de registrar la calidad
+        graded("970", Quality.COMMON),
+    ]
+
+    (estimate,) = LocalPriceEstimator().estimate(Decimal("1000"), observations)
+
+    assert estimate.observations == 2
+    assert estimate.estimated_soles == Decimal("995.00")
