@@ -111,7 +111,7 @@ function ParticipantRow({
     <motion.li
       className="participants__row"
       layout
-      initial={{ opacity: 0, y: -10, backgroundColor: "#fff3c4" }}
+      initial={{ opacity: 0, y: -10, backgroundColor: "#faf0de" }}
       animate={{ opacity: 1, y: 0, backgroundColor: "#ffffff" }}
       transition={{ duration: 0.6 }}
     >

@@ -28,7 +28,8 @@ export function Sparkline({ values }: { values: number[] }) {
     >
       <motion.path
         d={area}
-        fill="rgba(26, 18, 8, 0.08)"
+        fill="currentColor"
+        fillOpacity={0.12}
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 0.6, duration: 0.6 }}
@@ -36,7 +37,7 @@ export function Sparkline({ values }: { values: number[] }) {
       <motion.path
         d={line}
         fill="none"
-        stroke="#1a1208"
+        stroke="currentColor"
         strokeWidth={2.5}
         strokeLinejoin="round"
         strokeLinecap="round"

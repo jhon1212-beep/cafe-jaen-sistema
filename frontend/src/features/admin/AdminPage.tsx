@@ -1,7 +1,12 @@
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { api, ApiError } from "../../shared/api/client";
-import type { CoffeeType, Cooperative, LocalPriceObservation } from "../../shared/api/types";
+import type {
+  CoffeeType,
+  Cooperative,
+  LocalPriceObservation,
+  Quality,
+} from "../../shared/api/types";
 import { ConfirmButton } from "../../shared/components/ConfirmButton";
 import { StatusMessage } from "../../shared/components/StatusMessage";
 import { formatDateTime, formatPercent, formatSoles } from "../../shared/format";
@@ -11,6 +16,7 @@ import { texts } from "../../shared/texts/es";
 import { AdminTabs } from "./AdminTabs";
 
 const TYPES: CoffeeType[] = ["convencional", "organico", "especial"];
+const QUALITIES: Quality[] = ["bueno", "regular", "corriente"];
 
 /** HU12: el equipo anota cuánto paga cada cooperativa del catálogo y corrige errores. */
 export function AdminPage() {
@@ -24,17 +30,23 @@ export function AdminPage() {
       <h1>{texts.admin.title}</h1>
       <p className="muted">{texts.admin.intro}</p>
       <ReferenceCondition />
-      <NewPriceForm cooperatives={active} onSaved={prices.reload} />
-
-      <h2 className="card__title">{texts.admin.recent}</h2>
-      <StatusMessage loading={prices.loading} error={prices.error} onRetry={prices.reload} />
-      {prices.data && (
-        <ul className="card observations">
-          {prices.data.observations.map((o) => (
-            <ObservationRow key={o.id} observation={o} onChanged={prices.reload} />
-          ))}
-        </ul>
-      )}
+      {/* En PC: formulario a la izquierda y lo anotado a la derecha; en celular, uno debajo del otro */}
+      <div className="split">
+        <div>
+          <NewPriceForm cooperatives={active} onSaved={prices.reload} />
+        </div>
+        <div>
+          <h2 className="card__title">{texts.admin.recent}</h2>
+          <StatusMessage loading={prices.loading} error={prices.error} onRetry={prices.reload} />
+          {prices.data && (
+            <ul className="card observations">
+              {prices.data.observations.map((o) => (
+                <ObservationRow key={o.id} observation={o} onChanged={prices.reload} />
+              ))}
+            </ul>
+          )}
+        </div>
+      </div>
       <ExportPrices />
     </section>
   );
@@ -121,6 +133,8 @@ export function NewPriceForm({
   const [cooperative, setCooperative] = useState("");
   const [coffeeType, setCoffeeType] = useState<CoffeeType>("convencional");
   const [paid, setPaid] = useState("");
+  const [quality, setQuality] = useState<Quality>("regular");
+  const [yieldPct, setYieldPct] = useState("");
   const [standard, setStandard] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<ApiError | null>(null);
@@ -136,9 +150,12 @@ export function NewPriceForm({
         cooperative,
         coffee_type: coffeeType,
         paid_soles: parseAmount(paid),
+        quality,
+        yield_pct: yieldPct.trim() ? parseAmount(yieldPct) : null,
       });
       setMessage(texts.admin.saved(formatPercent(saved.ratio_pct)));
       setPaid("");
+      setYieldPct("");
       setStandard(false); // cada precio nuevo se confirma de nuevo
       onSaved();
     } catch (caught) {
@@ -184,6 +201,27 @@ export function NewPriceForm({
           inputMode="decimal"
           required
         />
+      </label>
+      <label>
+        {texts.admin.quality}
+        <select value={quality} onChange={(e) => setQuality(e.target.value as Quality)}>
+          {QUALITIES.map((q) => (
+            <option key={q} value={q}>
+              {texts.admin.qualities[q]}
+            </option>
+          ))}
+        </select>
+        <small className="muted">{texts.admin.qualityHint}</small>
+      </label>
+      <label>
+        {texts.admin.yield}
+        <input
+          value={yieldPct}
+          onChange={(e) => setYieldPct(e.target.value)}
+          inputMode="decimal"
+          placeholder="75"
+        />
+        <small className="muted">{texts.admin.yieldHint}</small>
       </label>
       <label className="checkbox">
         <input type="checkbox" checked={standard} onChange={(e) => setStandard(e.target.checked)} />
@@ -234,6 +272,8 @@ function ObservationRow({
       <div className="observation__head">
         <span>
           <strong>{o.cooperative}</strong> · {texts.local.coffeeTypes[o.coffee_type]}
+          {o.quality && ` · ${texts.admin.qualities[o.quality]}`}
+          {o.yield_pct != null && ` · ${texts.admin.yieldShort(formatPercent(o.yield_pct))}`}
         </span>
         <span className="observation__actions">
           <button

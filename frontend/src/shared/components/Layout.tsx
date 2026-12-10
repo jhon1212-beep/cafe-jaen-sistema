@@ -8,6 +8,7 @@ import { PageTransition } from "../motion/PageTransition";
 import { texts } from "../texts/es";
 import { BottomNav } from "./BottomNav";
 import { Brand } from "./Brand";
+import { SideNav } from "./SideNav";
 
 export function Layout() {
   const { logout, isAdmin } = useAuth();
@@ -16,36 +17,39 @@ export function Layout() {
 
   return (
     <div className="layout">
-      <header className="header">
-        <Brand />
-        <span className="header__actions">
-          {/* El equipo responde en «Equipo → Mensajes»; «Ayuda» es para los caficultores */}
-          {isAdmin ? (
-            <Link to="/equipo" className="link-button header__link">
-              {texts.admin.nav}
-            </Link>
-          ) : (
-            <HelpLink pathname={pathname} />
+      <SideNav isAdmin={isAdmin} />
+      <div className="layout__main">
+        <header className="header">
+          <Brand />
+          {profile && (
+            <p className="profile-bar" aria-label={texts.profile.label}>
+              <ProfileIcon />
+              <strong>{profile.display_name}</strong>
+              <span className={`role-chip role-chip--${profile.role}`}>
+                {texts.profile.roles[profile.role]}
+              </span>
+            </p>
           )}
-          <button className="link-button" onClick={logout}>
-            {texts.common.logout}
-          </button>
-        </span>
-      </header>
-      {profile && (
-        <p className="profile-bar" aria-label={texts.profile.label}>
-          <ProfileIcon />
-          <strong>{profile.display_name}</strong>
-          <span className={`role-chip role-chip--${profile.role}`}>
-            {texts.profile.roles[profile.role]}
+          <span className="header__actions">
+            {/* El equipo responde en «Equipo → Mensajes»; «Ayuda» es para los caficultores */}
+            {isAdmin ? (
+              <Link to="/equipo" className="link-button header__link">
+                {texts.admin.nav}
+              </Link>
+            ) : (
+              <HelpLink pathname={pathname} />
+            )}
+            <button className="link-button" onClick={logout}>
+              {texts.common.logout}
+            </button>
           </span>
-        </p>
-      )}
-      <main className="content">
-        <PageTransition>
-          <Outlet />
-        </PageTransition>
-      </main>
+        </header>
+        <main className="content">
+          <PageTransition>
+            <Outlet />
+          </PageTransition>
+        </main>
+      </div>
       <BottomNav />
     </div>
   );

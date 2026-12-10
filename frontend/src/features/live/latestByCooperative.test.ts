@@ -30,4 +30,17 @@ describe("precio por cooperativa", () => {
     );
     expect(result.map((o) => o.id)).toEqual([2, 3]);
   });
+
+  it("usa la calidad de referencia: un precio «bueno» o «corriente» no reemplaza al regular", () => {
+    const result = latestByCooperative(
+      [
+        { ...item(1, "A", "2026-11-04T09:00:00-05:00"), quality: "regular" },
+        { ...item(2, "A", "2026-11-04T10:00:00-05:00"), quality: "bueno" },
+        { ...item(3, "B", "2026-11-04T10:00:00-05:00"), quality: "corriente" },
+      ],
+      "convencional",
+    );
+
+    expect(result.map((o) => o.id)).toEqual([1]);
+  });
 });

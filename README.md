@@ -212,7 +212,7 @@ cafe-jaen-sistema/
 │           ├── motion/            ← animaciones: Ticker, Sparkline, Reveal, Segmented…
 │           ├── components/  hooks/  auth/
 │           ├── texts/es.ts        ← todos los textos que ve el caficultor
-│           └── styles.css         ← paleta «Cosecha» y diseño
+│           └── styles.css         ← paleta «Niebla & salvia» y diseño adaptable
 ├── docs/                          ← arquitectura, decisiones (ADR), XP, paleta, manual
 ├── .github/                       ← CI y Dependabot
 ├── .devcontainer/                 ← entorno de GitHub Codespaces
@@ -405,7 +405,7 @@ Acordamos estas reglas al inicio del proyecto:
 | Documento | Contenido |
 |---|---|
 | [docs/arquitectura.md](docs/arquitectura.md) | Capas, módulos, agentes y flujos |
-| [docs/paleta.md](docs/paleta.md) | Paleta «Cosecha», tipografías, contraste y animaciones |
+| [docs/paleta.md](docs/paleta.md) | Paleta «Niebla & salvia», pantallas adaptables, contraste y animaciones |
 | [docs/decisiones/](docs/decisiones/) | Nuestras decisiones de arquitectura (ADR 0001–0010) |
 | [docs/xp/](docs/xp/) | Iteraciones, tareas T01–T42, trazabilidad y pruebas de aceptación |
 | [docs/metafora.md](docs/metafora.md) · [docs/tarjetas-crc.md](docs/tarjetas-crc.md) | Metáfora del sistema y tarjetas CRC (XP) |

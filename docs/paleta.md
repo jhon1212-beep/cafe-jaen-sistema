@@ -1,39 +1,54 @@
-# Diseño de la interfaz (v2 «Cosecha»)
+# Diseño de la interfaz (v3 «Niebla & salvia»)
 
-Bloques de color vivos, letra grande y alto contraste para usar el celular en la chacra. La
-referencia de estilo fueron las plantillas *fintech* «amigables» del Marketplace de Framer
-(colores brillantes, tipografía expresiva y animaciones con resorte) en lugar del clásico
-panel oscuro de bolsa; los colores salen del café: el grano dorado, el brote verde-lima del
-cafeto, la cereza madura y el espresso. Cada color tiene **un solo significado**.
+Fondos suaves, verde salvia como color principal y texto verde muy oscuro: una app agrotech
+presentable y tranquila, sin perder la lectura al sol. Reemplaza al diseño v2 «Cosecha»
+(amarillo y lima). Cada color sigue teniendo **un solo significado** y ningún estado depende
+solo del color: siempre va con ícono o texto («▲ Subió», «Bolsa cerrada (feriado en EE. UU.)»).
 
 | Nombre | Hex | Uso |
 |---|---|---|
-| Espresso | `#1A1208` | Texto, barra inferior, botones principales |
-| Grano | `#FFC531` | Bloque del precio de la bolsa (lo más importante) y pestaña activa |
-| Brote | `#C6F36B` | Bloque del precio estimado en Jaén y «Vender ahora» |
-| Hoja | `#087443` | Sube, bolsa abierta |
-| Cereza | `#C62A20` | Baja, «En vivo», errores |
-| Cielo | `#2456D6` | «Esperar» y foco del teclado |
-| Niebla | `#F4F4EF` | Fondo de las pantallas |
-| Papel | `#FFFFFF` | Tarjetas y pastillas |
-| Corteza | `#5F574D` | Texto secundario |
-| Línea | `#E3E1D8` | Bordes y separadores |
+| Fondo (bg) | `#F5F7F2` | Fondo de las pantallas |
+| Superficie | `#FFFFFF` | Tarjetas, campos y pastillas |
+| Tinta (ink) | `#19372E` | Texto principal y títulos |
+| Secundario (muted) | `#60746A` | Texto de apoyo |
+| Primario | `#315D4C` | Bloque del precio de la bolsa, botones, opción elegida |
+| Suave (soft) | `#E4EFE7` | Bloque del precio estimado en Jaén, chips |
+| Acento | `#C69B61` | Detalles cálidos (café); barra de rango del pronóstico en tono claro |
+| Cálido (warm) | `#FAF0DE` | Avisos y condición de referencia |
+| Borde | `#DBE6DC` | Bordes y separadores |
+| Positivo | `#267451` | Sube, bolsa abierta |
+| Negativo | `#AA534C` | Baja, errores |
+| Información | `#416F86` | «Esperar», enlaces y foco del teclado |
+| Navegación | `#284D40` | Barra inferior (celular) y menú lateral (PC) |
 
-Tonos claros de apoyo: Hoja clara `#E2F7C4`, Cereza clara `#FFE1DC`, Cielo claro `#DDE7FF`.
+En `styles.css` se conservan los nombres de las variables v2 (`--espresso`, `--grano`…) pero
+apuntan a estos tonos, para no reescribir cada regla.
 
-## Contraste (WCAG 2.1)
+## Contraste (WCAG 2.1, calculado con la fórmula de luminancia relativa)
 
 | Combinación | Contraste | Nivel |
 |---|---|---|
-| Espresso sobre Grano (precio) | 11,7 : 1 | AAA |
-| Espresso sobre Brote (estimado Jaén) | 14,5 : 1 | AAA |
-| Espresso sobre Niebla (texto general) | 16,8 : 1 | AAA |
-| Papel sobre Espresso (botones, barra) | 18,5 : 1 | AAA |
-| Hoja sobre Papel («Subió») | 5,9 : 1 | AA |
-| Cereza sobre Papel («Bajó») | 5,6 : 1 | AA |
-| Cielo sobre Cielo claro («Esperar») | 5,0 : 1 | AA |
-| Texto de la barra inferior sobre Espresso | 12,2 : 1 | AAA |
-| Corteza sobre Niebla (texto secundario) | 6,4 : 1 | AA |
+| Tinta sobre Fondo (texto general) | 11,96 : 1 | AAA |
+| Secundario sobre Fondo | 4,63 : 1 | AA |
+| Secundario sobre Superficie | 5,00 : 1 | AA |
+| Blanco sobre Primario (botones, precio de la bolsa) | 7,50 : 1 | AAA |
+| Texto de la barra inferior sobre Navegación | 7,38 : 1 | AAA |
+| Primario sobre Superficie (pestaña activa) | 7,50 : 1 | AAA |
+| Positivo sobre su pastilla clara («Subió») | 4,93 : 1 | AA |
+| Negativo oscuro `#8F3F39` sobre su pastilla clara («Bajó») | 5,93 : 1 | AA |
+| Información sobre Superficie (enlaces) | 5,46 : 1 | AA |
+| Tinta sobre Cálido (avisos) | 11,42 : 1 | AAA |
+| Opciones del selector `#4C6157` sobre `#EAF1EC` | 5,80 : 1 | AA |
+
+## Pantallas adaptables
+
+- **Celular (360–430 px):** una columna, barra inferior flotante de 52 px por botón, ningún
+  desplazamiento horizontal.
+- **Tablet vertical (640 px en adelante):** más aire entre bloques.
+- **PC y tablet horizontal (1024 px en adelante):** menú lateral fijo con «General» y, para el
+  equipo, «Administración»; sin barra inferior. En «Precio» la bolsa y el estimado en Jaén van
+  lado a lado; en «Equipo → Precios» el formulario y lo anotado van en dos columnas; el ingreso
+  y el registro muestran la portada a la izquierda y el formulario a la derecha.
 
 ## Tipografía
 
