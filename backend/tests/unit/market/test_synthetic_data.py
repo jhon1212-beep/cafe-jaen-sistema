@@ -13,6 +13,7 @@ from market.domain.local_price import (
     CoffeeType,
     LocalPriceEstimator,
     LocalPriceObservation,
+    Quality,
     is_synthetic,
 )
 from market.domain.quintal_price import PriceConverter
@@ -39,26 +40,47 @@ def manager(
     return ManageSyntheticData(prices, coops, PriceConverter(), CLOCK)
 
 
-def test_names_say_they_are_synthetic() -> None:
+def test_names_are_jaen_buyers_marked_as_synthetic() -> None:
     names = synthetic_names()
-    assert names[0] == "Cooperativa JAENPERU sintético A"
-    assert len(names) == 6
+    assert names[0] == "Villa Cofe (sintético)"
+    assert len(names) == 10
     assert all(is_synthetic(name) for name in names)
     assert not is_synthetic("CENFROCAFE – Central Fronteriza del Norte de Cafetaleros")
+    assert not is_synthetic("Villa Cofe")  # el nombre real, sin la marca, no es sintético
 
 
-def test_generated_prices_follow_the_real_exchange_and_stay_in_range() -> None:
-    days = [ExchangeDay(CLOCK.now() - timedelta(days=i), Decimal("1140.00")) for i in range(40)]
+def test_generated_prices_follow_the_real_exchange_and_jaen_quality_levels() -> None:
+    days = [ExchangeDay(CLOCK.now() - timedelta(days=i), Decimal("970.00")) for i in range(40)]
 
     observations = generate_observations(days, synthetic_names(), seed=7)
 
-    assert len(observations) > 500  # mucha data: 6 cooperativas × 3 tipos × 40 días (≈85 %)
-    assert {o.coffee_type for o in observations} == set(CoffeeType)
-    assert all(o.exchange_soles == Decimal("1140.00") for o in observations)
+    assert len(observations) > 500  # 10 compradores × 40 días (≈85 %) y a veces 3 calidades
+    assert {o.coffee_type for o in observations} == {CoffeeType.CONVENTIONAL}
+    assert all(o.exchange_soles == Decimal("970.00") for o in observations)
     assert all(MIN_RATIO <= o.ratio <= MAX_RATIO for o in observations)
-    organic = [o.ratio for o in observations if o.coffee_type is CoffeeType.ORGANIC]
-    conventional = [o.ratio for o in observations if o.coffee_type is CoffeeType.CONVENTIONAL]
-    assert sum(organic) / len(organic) > sum(conventional) / len(conventional)
+
+    def average(quality: Quality) -> float:
+        paid = [float(o.paid_soles) for o in observations if o.quality is quality]
+        return sum(paid) / len(paid)
+
+    # Como lo que dieron los compradores de Jaén: bueno ≈ 1050, regular ≈ 1000, corriente ≈ 970
+    assert average(Quality.GOOD) > average(Quality.REGULAR) > average(Quality.COMMON)
+    assert 980 < average(Quality.REGULAR) < 1020
+
+
+def test_ensure_loaded_replaces_synthetic_data_of_a_previous_version() -> None:
+    prices, coops = InMemoryPriceRepository(), InMemoryCooperativeRepository()
+    real_market(prices)
+    old = "Cooperativa JAENPERU sintético A"
+    coops.add(Cooperative.create(old, "Jaén", None))
+    prices.add_local_observation(
+        LocalPriceObservation(CLOCK.now(), old, CoffeeType.ORGANIC, Decimal("780"), Decimal("1140"))
+    )
+
+    assert manager(prices, coops).ensure_loaded()
+
+    assert old not in [c.name for c in coops.all()]
+    assert {o.cooperative for o in prices.local} == set(synthetic_names())
 
 
 def test_load_replaces_previous_synthetic_data_and_keeps_real_prices() -> None:
@@ -78,7 +100,7 @@ def test_load_replaces_previous_synthetic_data_and_keeps_real_prices() -> None:
     first = manager(prices, coops).load()
     second = manager(prices, coops).load()
 
-    assert first.cooperatives == second.cooperatives == 6
+    assert first.cooperatives == second.cooperatives == 10
     # Al volver a cargar se reemplazan (no se suman): solo quedan los de la segunda carga
     synthetic = [o for o in prices.local if is_synthetic(o.cooperative)]
     assert len(synthetic) == second.observations

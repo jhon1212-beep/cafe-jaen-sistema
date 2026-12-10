@@ -1,12 +1,8 @@
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { api, ApiError } from "../../shared/api/client";
-import type {
-  CoffeeType,
-  Cooperative,
-  LocalPriceObservation,
-  Quality,
-} from "../../shared/api/types";
+import { REFERENCE_COFFEE } from "../../shared/coffee";
+import type { Cooperative, LocalPriceObservation, Quality } from "../../shared/api/types";
 import { ConfirmButton } from "../../shared/components/ConfirmButton";
 import { StatusMessage } from "../../shared/components/StatusMessage";
 import { formatDateTime, formatPercent, formatSoles } from "../../shared/format";
@@ -15,7 +11,6 @@ import { EditIcon, TrashIcon } from "../../shared/motion/icons";
 import { texts } from "../../shared/texts/es";
 import { AdminTabs } from "./AdminTabs";
 
-const TYPES: CoffeeType[] = ["convencional", "organico", "especial"];
 const QUALITIES: Quality[] = ["bueno", "regular", "corriente"];
 
 /** HU12: el equipo anota cuánto paga cada cooperativa del catálogo y corrige errores. */
@@ -29,6 +24,7 @@ export function AdminPage() {
       <AdminTabs />
       <h1>{texts.admin.title}</h1>
       <p className="muted">{texts.admin.intro}</p>
+      <ExportPrices />
       <ReferenceCondition />
       {/* En PC: formulario a la izquierda y lo anotado a la derecha; en celular, uno debajo del otro */}
       <div className="split">
@@ -47,7 +43,6 @@ export function AdminPage() {
           )}
         </div>
       </div>
-      <ExportPrices />
     </section>
   );
 }
@@ -82,25 +77,28 @@ function ExportPrices() {
     <article className="form card">
       <h2 className="card__title">{texts.admin.exportTitle}</h2>
       <p className="muted">{texts.admin.exportIntro}</p>
-      <label>
-        {texts.admin.exportFrom}
-        <input type="date" value={start} onChange={(e) => setStart(e.target.value)} />
-      </label>
-      <label>
-        {texts.admin.exportTo}
-        <input type="date" value={end} onChange={(e) => setEnd(e.target.value)} />
-      </label>
-      <button className="button" type="button" disabled={busy} onClick={() => download(false)}>
-        {texts.admin.exportDetail}
-      </button>
-      <button
-        className="button button--secondary"
-        type="button"
-        disabled={busy}
-        onClick={() => download(true)}
-      >
-        {texts.admin.exportSummary}
-      </button>
+      {/* Fechas y botones en una fila en PC; en celular se apilan */}
+      <div className="export-row">
+        <label>
+          {texts.admin.exportFrom}
+          <input type="date" value={start} onChange={(e) => setStart(e.target.value)} />
+        </label>
+        <label>
+          {texts.admin.exportTo}
+          <input type="date" value={end} onChange={(e) => setEnd(e.target.value)} />
+        </label>
+        <button className="button" type="button" disabled={busy} onClick={() => download(false)}>
+          {texts.admin.exportDetail}
+        </button>
+        <button
+          className="button button--secondary"
+          type="button"
+          disabled={busy}
+          onClick={() => download(true)}
+        >
+          {texts.admin.exportSummary}
+        </button>
+      </div>
       <StatusMessage error={error} />
     </article>
   );
@@ -131,7 +129,6 @@ export function NewPriceForm({
   onSaved: () => void;
 }) {
   const [cooperative, setCooperative] = useState("");
-  const [coffeeType, setCoffeeType] = useState<CoffeeType>("convencional");
   const [paid, setPaid] = useState("");
   const [quality, setQuality] = useState<Quality>("regular");
   const [yieldPct, setYieldPct] = useState("");
@@ -148,7 +145,7 @@ export function NewPriceForm({
     try {
       const saved = await api.post<LocalPriceObservation>("/admin/local-prices", {
         cooperative,
-        coffee_type: coffeeType,
+        coffee_type: REFERENCE_COFFEE, // la app ya no separa por tipo de café
         paid_soles: parseAmount(paid),
         quality,
         yield_pct: yieldPct.trim() ? parseAmount(yieldPct) : null,
@@ -183,16 +180,6 @@ export function NewPriceForm({
       <Link to="/equipo/cooperativas" className="form__link">
         {texts.admin.manageCatalog}
       </Link>
-      <label>
-        {texts.admin.coffeeType}
-        <select value={coffeeType} onChange={(e) => setCoffeeType(e.target.value as CoffeeType)}>
-          {TYPES.map((type) => (
-            <option key={type} value={type}>
-              {texts.local.coffeeTypes[type]}
-            </option>
-          ))}
-        </select>
-      </label>
       <label>
         {texts.admin.paid}
         <input
@@ -271,7 +258,9 @@ function ObservationRow({
     <li className="observation">
       <div className="observation__head">
         <span>
-          <strong>{o.cooperative}</strong> · {texts.local.coffeeTypes[o.coffee_type]}
+          <strong>{o.cooperative}</strong>
+          {/* Solo los precios antiguos de orgánico o especial dicen su tipo */}
+          {o.coffee_type !== REFERENCE_COFFEE && ` · ${texts.local.coffeeTypes[o.coffee_type]}`}
           {o.quality && ` · ${texts.admin.qualities[o.quality]}`}
           {o.yield_pct != null && ` · ${texts.admin.yieldShort(formatPercent(o.yield_pct))}`}
         </span>

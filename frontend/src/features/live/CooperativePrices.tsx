@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
-import type { CoffeeType, Cooperative, LocalPriceObservation } from "../../shared/api/types";
+import type { Cooperative, LocalPriceObservation } from "../../shared/api/types";
+import { REFERENCE_COFFEE } from "../../shared/coffee";
 import { StatusMessage } from "../../shared/components/StatusMessage";
 import { formatDateTime, formatPercent, formatSoles } from "../../shared/format";
 import { useApi } from "../../shared/hooks/useApi";
@@ -8,15 +9,15 @@ import { texts } from "../../shared/texts/es";
 import { latestByCooperative } from "./latestByCooperative";
 
 /** Vista «Por cooperativa»: lo último que pagó cada una por el tipo de café elegido. */
-export function CooperativePrices({ coffeeType }: { coffeeType: CoffeeType }) {
+export function CooperativePrices() {
   const prices = useApi<{ observations: LocalPriceObservation[] }>("/prices/local");
   const catalog = useApi<{ cooperatives: Cooperative[] }>("/cooperatives");
   if (!prices.data) return <StatusMessage loading={!prices.error} error={prices.error} />;
 
-  const rows = latestByCooperative(prices.data.observations, coffeeType);
+  const rows = latestByCooperative(prices.data.observations, REFERENCE_COFFEE);
   const websites = new Map(catalog.data?.cooperatives.map((c) => [c.name, c.website]) ?? []);
   if (rows.length === 0) {
-    return <p className="muted">{texts.local.coopsEmpty(texts.local.coffeeTypes[coffeeType])}</p>;
+    return <p className="muted">{texts.local.coopsEmpty}</p>;
   }
   return (
     <>

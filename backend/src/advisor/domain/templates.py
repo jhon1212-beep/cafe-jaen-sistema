@@ -11,7 +11,7 @@ from advisor.domain.answer import NO_INFORMATION
 from advisor.domain.formatting import percent, soles, spanish_date
 from shared.domain.contract import Action
 
-_COFFEE_NAMES = {"convencional": "convencional", "organico": "orgánico", "especial": "especial"}
+REFERENCE_TYPE = "convencional"  # el único tipo de café que muestra la app
 
 
 def template_answer(action: str, data: dict[str, Any]) -> str:
@@ -48,16 +48,14 @@ def _live_price(data: dict[str, Any]) -> str:
     elif not data.get("market_open", True):
         text += ". La bolsa está cerrada: es el último precio registrado"
     text += f". Fuente: {', '.join(data['sources'])}."
-    estimates = data.get("local_estimates", [])
-    if estimates:
-        # HU12: lo que se paga en Jaén, calibrado con precios de cooperativas (versión corta)
-        parts = [
-            f"{_COFFEE_NAMES.get(e['coffee_type'], '')} S/ {soles(e['estimated_soles'])}"
-            for e in estimates
-        ]
+    # HU12: lo que se paga en Jaén (la app ya no separa por tipo de café: se usa el convencional)
+    estimate = next(
+        (e for e in data.get("local_estimates", []) if e["coffee_type"] == REFERENCE_TYPE), None
+    )
+    if estimate:
         text += (
-            f" Precio estimado en Jaén: {'; '.join(parts)} por quintal de pergamino (55,2 kg), "
-            "según precios de cooperativas."
+            f" Precio estimado en Jaén: S/ {soles(estimate['estimated_soles'])} por quintal de "
+            "pergamino (55,2 kg), según precios de cooperativas."
         )
     return text
 
@@ -99,11 +97,11 @@ def _selling_advice(data: dict[str, Any]) -> str:
 
 
 def _local_prices(data: dict[str, Any]) -> str:
-    """Último precio que pagó cada cooperativa por tipo de café (lo anota el equipo)."""
+    """Último precio de referencia que pagó cada comprador (lo anota el equipo)."""
     latest: dict[tuple[str, str], dict[str, Any]] = {}
     for item in data.get("observations", []):
-        if item.get("quality") not in (None, "regular"):
-            continue  # se compara el precio de referencia (calidad regular), como el estimado
+        if item.get("quality") not in (None, "regular") or item["coffee_type"] != REFERENCE_TYPE:
+            continue  # solo el precio de referencia (regular, convencional), como el estimado
         key = (item["cooperative"], item["coffee_type"])
         if key not in latest or item["observed_at"] > latest[key]["observed_at"]:
             latest[key] = item
@@ -113,9 +111,8 @@ def _local_prices(data: dict[str, Any]) -> str:
             "El equipo los registra preguntando directamente a cada cooperativa."
         )
     parts = [
-        f"{item['cooperative']} ({_COFFEE_NAMES.get(item['coffee_type'], item['coffee_type'])}): "
-        f"S/ {soles(item['paid_soles'])} el {spanish_date(item['observed_at'][:10])}, "
-        f"el {percent(item['ratio_pct'])} % de la bolsa"
+        f"{item['cooperative']}: S/ {soles(item['paid_soles'])} el "
+        f"{spanish_date(item['observed_at'][:10])}, el {percent(item['ratio_pct'])} % de la bolsa"
         for item in sorted(latest.values(), key=lambda i: i["observed_at"], reverse=True)[:6]
     ]
     return (

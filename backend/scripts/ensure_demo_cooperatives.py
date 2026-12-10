@@ -37,8 +37,8 @@ def main() -> None:
         return
     status = manager.status()
     print(
-        f"Precios sintéticos de demostración: {status.cooperatives} cooperativas "
-        f"«JAENPERU sintético» con {status.observations} precios (bolsa real)."
+        f"Precios sintéticos de demostración: {status.cooperatives} compradores de Jaén "
+        f"«(sintético)» con {status.observations} precios (bolsa real)."
     )
 
 

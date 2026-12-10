@@ -56,7 +56,7 @@ def test_live_price_template_adds_estimate_for_jaen() -> None:
     text = template_answer("get_live_price", data)
 
     assert text.endswith(
-        "Precio estimado en Jaén: convencional S/ 900,70 por quintal de pergamino (55,2 kg), "
+        "Precio estimado en Jaén: S/ 900,70 por quintal de pergamino (55,2 kg), "
         "según precios de cooperativas."
     )
     assert is_grounded(text, data)

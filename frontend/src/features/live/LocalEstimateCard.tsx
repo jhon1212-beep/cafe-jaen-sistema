@@ -2,7 +2,7 @@ import { useState } from "react";
 import type { LocalEstimate } from "../../shared/api/types";
 import { InfoNote } from "../../shared/components/InfoNote";
 import { formatDate, formatPercent, formatSoles } from "../../shared/format";
-import { useCoffeeType } from "../../shared/hooks/useCoffeeType";
+import { REFERENCE_COFFEE } from "../../shared/coffee";
 import { Segmented } from "../../shared/motion/Segmented";
 import { Sparkline } from "../../shared/motion/Sparkline";
 import { Ticker } from "../../shared/motion/Ticker";
@@ -13,7 +13,7 @@ type View = "general" | "cooperatives";
 
 /**
  * HU12: lo que se paga en Jaén. «General» es el estimado (bolsa × mediana de los porcentajes);
- * «Por cooperativa» muestra lo último que pagó cada una. El tipo de café elegido se recuerda.
+ * «Por cooperativa» muestra lo último que pagó cada una (café convencional, calidad regular).
  */
 export function LocalEstimateCard({
   estimates,
@@ -24,9 +24,8 @@ export function LocalEstimateCard({
   exchangeSoles: number;
   todayExchange: number[];
 }) {
-  const [chosen, choose] = useCoffeeType();
   const [view, setView] = useState<View>("general");
-  const estimate = estimates.find((e) => e.coffee_type === chosen);
+  const estimate = estimates.find((e) => e.coffee_type === REFERENCE_COFFEE);
 
   return (
     <article>
@@ -40,17 +39,8 @@ export function LocalEstimateCard({
           { value: "cooperatives", label: texts.local.byCooperative },
         ]}
       />
-      <Segmented
-        label={texts.admin.coffeeType}
-        value={chosen}
-        onChange={choose}
-        options={(["convencional", "organico", "especial"] as const).map((type) => ({
-          value: type,
-          label: texts.local.coffeeTypes[type],
-        }))}
-      />
       {view === "cooperatives" ? (
-        <CooperativePrices coffeeType={chosen} />
+        <CooperativePrices />
       ) : estimate ? (
         <GeneralEstimate
           estimate={estimate}

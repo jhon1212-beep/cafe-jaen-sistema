@@ -114,7 +114,7 @@ export const texts = {
     forecast: [
       "El Agente Predictor prueba dos modelos con el histórico de la bolsa (una red ELM y un modelo base) y usa el que tuvo menos error en los últimos meses.",
       "Para cada día muestra el valor esperado (el punto) y un rango probable (la barra).",
-      "«En Jaén» = pronóstico de la bolsa × el porcentaje que pagan hoy las cooperativas por ese tipo de café.",
+      "«En Jaén» = pronóstico de la bolsa × el porcentaje que pagan hoy los compradores por el pergamino de calidad regular.",
     ],
     decision: [
       "El Agente Estratega compara el precio de hoy con el pronóstico de los próximos 7 días.",
@@ -145,7 +145,7 @@ export const texts = {
     unit: "por quintal de pergamino (55,2 kg)",
     general: "General",
     byCooperative: "Por cooperativa",
-    coopsEmpty: (type: string) => `Todavía no hay precios de café ${type} anotados este mes.`,
+    coopsEmpty: "Todavía no hay precios de compradores anotados este mes.",
     paid: (when: string) => `pagó el ${when}`,
     ofExchange: (pct: string) => `${pct} de la bolsa`,
     website: "Ver web",
@@ -155,16 +155,16 @@ export const texts = {
   synthetic: {
     title: "Datos sintéticos para la demostración",
     intro:
-      "Agrega 6 cooperativas «Cooperativa JAENPERU sintético A…F» con unos 60 días de precios inventados, calculados sobre el precio REAL de la bolsa de cada día. Sirven para mostrar la app; bórralos antes de trabajar con el grupo experimental.",
+      "Agrega 10 compradores de Jaén marcados «(sintético)» con unos 60 días de precios INVENTADOS (bueno, regular y corriente), calculados sobre el precio REAL de la bolsa de cada día. No son lo que pagó cada empresa: sirven solo para mostrar la app; bórralos antes de trabajar con el grupo experimental.",
     none: "No hay datos sintéticos cargados.",
     loaded: (coops: number, prices: number) =>
-      `Cargados: ${coops} cooperativas sintéticas con ${prices} precios.`,
+      `Cargados: ${coops} compradores sintéticos con ${prices} precios.`,
     load: "Cargar datos sintéticos",
     reload: "Volver a generar",
     remove: "Borrar datos sintéticos",
     confirmRemove: "Toca otra vez para borrar",
     done: (coops: number, prices: number) =>
-      `Listo: ${coops} cooperativas sintéticas con ${prices} precios.`,
+      `Listo: ${coops} compradores sintéticos con ${prices} precios.`,
     removed: (prices: number) => `Se borraron ${prices} precios sintéticos y sus cooperativas.`,
   },
   cooperatives: {
@@ -173,6 +173,9 @@ export const texts = {
     intro:
       "Las cooperativas que consultamos. Solo las activas aparecen al anotar precios; al quitar una que ya tiene precios, se archiva para no perder su historial.",
     add: "Agregar cooperativa",
+    pick: (n: number) => `Cooperativas ya agregadas (${n})`,
+    pickPlaceholder: "Elige una para ver o editar",
+    allTitle: "Todas las cooperativas",
     name: "Nombre",
     location: "Ubicación",
     website: "Web (opcional)",
@@ -209,7 +212,7 @@ export const texts = {
     tab: "Bolsa",
     title: "Historial de la bolsa",
     intro:
-      "Cada consulta del Recolector, minuto a minuto: el precio publicado (la bolsa es una sola para todo el café arábica), el dólar usado, el estimado en Jaén de cada tipo de café y lo que marcó cada web.",
+      "Cada consulta del Recolector, minuto a minuto: el precio publicado (la bolsa es una sola para todo el café arábica), el dólar usado, el estimado en Jaén y lo que marcó cada web.",
     howChosen: "¿Cómo se elige el precio?",
     howChosenSteps: [
       "Cada minuto el Recolector consulta todas las webs de la bolsa al mismo tiempo.",
@@ -385,10 +388,10 @@ export const texts = {
     title: "Pronóstico a 7 días",
     exchange: "Bolsa",
     jaen: "en Jaén",
-    localNote: (pct: string, type: string) =>
-      `En Jaén = pronóstico de la bolsa × ${pct}, lo que pagan hoy las cooperativas por café ${type}.`,
+    localNote: (pct: string) =>
+      `En Jaén = pronóstico de la bolsa × ${pct}, lo que pagan hoy los compradores por el pergamino de calidad regular.`,
     noLocal: "Todavía no hay precios de cooperativas: solo se muestra la bolsa.",
-    rangeHint: "La barra amarilla es el rango probable; el punto, el valor esperado.",
+    rangeHint: "La barra color café claro es el rango probable; el punto, el valor esperado.",
     units:
       "Bolsa: S/ por quintal de café verde (46 kg). En Jaén: S/ por quintal de pergamino (55,2 kg).",
     range: (low: string, high: string) => `rango ${low}–${high}`,

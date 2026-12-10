@@ -3,8 +3,7 @@ import type { Forecast, LivePrice } from "../../shared/api/types";
 import { StatusMessage } from "../../shared/components/StatusMessage";
 import { formatPercent, formatSoles } from "../../shared/format";
 import { useApi } from "../../shared/hooks/useApi";
-import { useCoffeeType } from "../../shared/hooks/useCoffeeType";
-import { Segmented } from "../../shared/motion/Segmented";
+import { REFERENCE_COFFEE } from "../../shared/coffee";
 import { InfoNote } from "../../shared/components/InfoNote";
 import { texts } from "../../shared/texts/es";
 import { toLocalForecast } from "./localForecast";
@@ -13,15 +12,13 @@ const WEEKDAYS = ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"];
 
 /**
  * HU06: pronóstico a 7 días hábiles con su rango y el aviso de que es referencial.
- * Muestra también el estimado en Jaén por tipo de café: es el precio que el caficultor
+ * Muestra también el estimado en Jaén (café convencional): es el precio que el caficultor
  * predice en la ficha de la TPP (S/ por quintal de pergamino).
  */
 export function ForecastPage() {
   const { data, error, loading, reload } = useApi<Forecast>("/forecast");
   const { data: live } = useApi<LivePrice>("/prices/live");
-  const [chosen, choose] = useCoffeeType();
-  const estimates = live?.local_estimates ?? [];
-  const estimate = estimates.find((e) => e.coffee_type === chosen) ?? estimates[0];
+  const estimate = live?.local_estimates?.find((e) => e.coffee_type === REFERENCE_COFFEE);
 
   return (
     <section>
@@ -29,27 +26,13 @@ export function ForecastPage() {
       <StatusMessage loading={loading} error={error} onRetry={reload} />
       {data && (
         <>
-          {estimates.length > 1 && estimate && (
-            <Segmented
-              label={texts.local.title}
-              value={estimate.coffee_type}
-              onChange={choose}
-              options={estimates.map((e) => ({
-                value: e.coffee_type,
-                label: texts.local.coffeeTypes[e.coffee_type],
-              }))}
-            />
-          )}
           <article className="card">
             <p className="banner">{data.disclaimer}</p>
             <ForecastList forecast={data} estimate={estimate} />
           </article>
           <p className="footnote">
             {estimate
-              ? texts.forecast.localNote(
-                  formatPercent(estimate.ratio_pct),
-                  texts.local.coffeeTypes[estimate.coffee_type].toLowerCase(),
-                )
+              ? texts.forecast.localNote(formatPercent(estimate.ratio_pct))
               : texts.forecast.noLocal}{" "}
             {texts.forecast.rangeHint} {texts.forecast.units}
           </p>
