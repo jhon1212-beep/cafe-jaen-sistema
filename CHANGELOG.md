@@ -4,6 +4,30 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). C
 corresponde a la entrega de una iteración XP del plan v3.0/v4.0 (precio mundial en vivo y
 recomendación de venta).
 
+## [v1.15] — Un solo precio en Jaén, sintéticos de Jaén y ajustes de pantalla
+
+### Cambiado
+- **Sin tipos de café en la interfaz.** «Precio», «7 días», «Por cooperativa», «Equipo →
+  Precios» y «Equipo → Bolsa» muestran un solo precio en Jaén: el del pergamino seco de calidad
+  regular (convencional). La API y la base de datos conservan `coffee_type` (siempre
+  «convencional»), así que nada se rompe; los precios antiguos de orgánico o especial dejan de
+  usarse en el estimado y el asesor ya no los nombra.
+- **Datos sintéticos con compradores de Jaén.** Los 10 compradores que dio el equipo llevan
+  «(sintético)» al final (por ejemplo «Villa Cofe (sintético)») y sus precios, inventados, siguen
+  los niveles de Jaén: bueno ≈ 108 %, regular ≈ 103 % y corriente ≈ 100 % de la bolsa. Con
+  `DEMO_COOPERATIVES=true` la app reemplaza sola los sintéticos «JAENPERU A…F» de la versión
+  anterior. El CSV de promedios y el experimento siguen sin usarlos.
+- **«Precio» en PC:** la bolsa y el estimado en Jaén usan el mismo tamaño de título, número y
+  unidad.
+- **Chat (Ayuda y Mensajes) en PC:** una columna de lectura de hasta 760 px, globos más
+  angostos y la hora legible sobre el verde.
+- **«Descargar precios para la tesis»** sube arriba de «Equipo → Precios», con fechas y botones
+  en una sola fila en PC.
+
+### Agregado
+- **Selector «Cooperativas ya agregadas»** arriba del catálogo: se elige una para verla,
+  editarla o quitarla sin bajar hasta la lista.
+
 ## [v1.14] — Diseño «Niebla & salvia», feriados de la bolsa y calidad del comprador
 
 ### Agregado

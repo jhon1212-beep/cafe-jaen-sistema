@@ -231,9 +231,9 @@ FAQ: tuple[FaqEntry, ...] = (
     FaqEntry(
         "tipos_de_cafe",
         ("tipos de cafe", "organico", "especial", "convencional", "certificad"),
-        "En la app hay tres tipos: convencional (sin certificación), orgánico (certificado, suele "
-        "pagarse más) y especial (lotes de alta calidad en taza). El estimado en Jaén se calcula "
-        "por separado para cada tipo porque las cooperativas pagan distinto por cada uno.",
+        "La app muestra un solo precio en Jaén: el del pergamino seco de calidad regular "
+        "(convencional, sin certificación). El café orgánico o especial suele pagarse más, y el "
+        "bueno o el corriente, algo más o algo menos: pregunta al comprador por tu lote.",
     ),
     FaqEntry(
         "como_pronostica",

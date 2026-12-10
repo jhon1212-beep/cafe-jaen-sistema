@@ -2496,3 +2496,99 @@ svg {
     margin-top: 0;
   }
 }
+
+/* ---------- v1.15: chat, precios parejos en PC y descargas compactas ---------- */
+/* Chat (Ayuda y Equipo → Mensajes): una columna de lectura cómoda, no a todo el ancho */
+.chat {
+  max-width: 760px;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.55);
+}
+.chat__list {
+  gap: 0.75rem;
+}
+.chat__bubble {
+  max-width: min(78%, 34rem);
+  padding: 0.65rem 0.9rem;
+  border-radius: 18px 18px 18px 6px;
+  box-shadow: 0 1px 2px rgba(25, 55, 46, 0.06);
+}
+.chat__bubble--mine {
+  border-radius: 18px 18px 6px 18px;
+  border-color: transparent;
+}
+.chat__bubble--mine .chat__author,
+.chat__bubble--mine .chat__time {
+  color: #d9e9df; /* 6,1:1 sobre el verde: se lee bien */
+}
+.chat__text {
+  overflow-wrap: break-word;
+}
+.chat__form {
+  margin: 0.5rem 0 0;
+  box-shadow: none;
+}
+
+/* Descargar precios para la tesis: arriba y en una sola fila en pantallas anchas */
+.export-row {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+@media (min-width: 760px) {
+  .export-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto auto;
+    align-items: end;
+    gap: 0.75rem;
+  }
+  .export-row .button {
+    margin: 0;
+    white-space: nowrap;
+  }
+}
+
+@media (min-width: 1024px) {
+  /* Bolsa y Jaén con el mismo tamaño de título, número y unidad */
+  .tile--grano .tile__label,
+  .tile--brote .tile__title {
+    font-family: var(--display);
+    font-size: 1.2rem;
+    font-weight: 750;
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+    opacity: 1;
+    margin: 0 0 0.75rem;
+  }
+  .tile--grano .tile__top {
+    margin-bottom: 0;
+  }
+  .tile--grano .price,
+  .tile--brote .price--secondary {
+    font-size: clamp(2.8rem, 3.6vw, 3.6rem);
+    margin: 0.4rem 0 0.5rem;
+  }
+  .tile--grano .price-unit,
+  .tile--brote .price-unit {
+    font-size: 1rem;
+  }
+  .tile--grano,
+  .tile--brote {
+    padding: 1.5rem;
+  }
+}
+/* Cooperativa elegida en el selector: sin tarjetas dentro de tarjetas */
+.card .observations {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+}
+.card .observation .form.card {
+  padding: 0.75rem 0 0;
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+}

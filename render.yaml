@@ -21,7 +21,7 @@ services:
       # Dólar en vivo (USD/PEN) cada minuto; si no responde se usa el oficial del BCRP del día
       - key: EXCHANGE_RATE_SOURCES
         value: '["yahoo","tradingview"]'
-      # Demostración: precios SINTÉTICOS de cooperativas («Cooperativa JAENPERU sintético A…F»)
+      # Demostración: precios SINTÉTICOS de cooperativas (10 compradores de Jaén con «(sintético)»)
       # sobre la bolsa real, para ver el estimado en Jaén. Antes del experimento: poner "false"
       # y borrarlos en «Equipo → Cooperativas → Borrar datos sintéticos».
       - key: DEMO_COOPERATIVES

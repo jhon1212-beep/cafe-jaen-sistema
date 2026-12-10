@@ -66,8 +66,8 @@ Con esa cuenta aparece en la app el enlace **«Equipo»** con cinco pestañas:
   escrito); el «Precio estimado en Jaén» se recalcula al instante.
 - **Cooperativas:** catálogo con las cooperativas de Jaén; agregamos, editamos o archivamos. Al
   archivar una que ya tiene precios, sus datos se conservan para no perder el historial. Aquí
-  también cargamos o borramos los **datos sintéticos para la demostración** (6 cooperativas
-  «Cooperativa JAENPERU sintético A…F» con unos 60 días de precios sobre la bolsa real).
+  también cargamos o borramos los **datos sintéticos para la demostración** (10 compradores
+  de Jaén marcados «(sintético)», con unos 60 días de precios inventados sobre la bolsa real).
 - **Códigos:** generamos códigos de invitación para el GE y borramos los que no se usaron.
 - **Participantes:** quiénes del GE se registraron, con qué código, cuándo y su último ingreso.
   Se actualiza sola cada 10 segundos.
@@ -124,8 +124,10 @@ en local; ese push también actualiza la app publicada en Render.
 
 ## Cooperativas de demostración (v1.8)
 
-Con `DEMO_COOPERATIVES=true` la app carga una sola vez los precios **sintéticos** «Cooperativa
-JAENPERU sintético A…F» en cuanto tiene el precio real de la bolsa (al arrancar o, si todavía no
+Con `DEMO_COOPERATIVES=true` la app carga los precios **sintéticos** de 10 compradores de Jaén
+marcados «(sintético)» (por ejemplo «Villa Cofe (sintético)») en cuanto tiene el precio real de
+la bolsa; si encuentra los de una versión anterior («Cooperativa JAENPERU sintético A…F») los
+reemplaza solos (al arrancar o, si todavía no
 lo tiene, reintentando cada 5 minutos). La bolsa y el tipo de cambio siguen siendo reales.
 
 Mientras dure la demostración dejamos `DEMO_COOPERATIVES=true`. Con `false` la app no los

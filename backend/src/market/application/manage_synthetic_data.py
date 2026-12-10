@@ -69,11 +69,13 @@ class ManageSyntheticData:
         return self.status()
 
     def ensure_loaded(self, days: int = DEFAULT_DAYS) -> bool:
-        """Carga los datos sintéticos solo si aún no hay ninguno (idempotente).
+        """Carga los datos sintéticos si no hay o si son de una versión anterior (idempotente).
 
         Devuelve True cuando ya quedaron cargados; False si todavía falta el precio real.
         """
-        if self.status().observations > 0:
+        current = set(self._names())
+        # Si los sintéticos guardados son de una versión anterior (otros nombres), se reemplazan
+        if self.status().observations > 0 and current == set(synthetic_names()):
             return True
         try:
             self.load(days)

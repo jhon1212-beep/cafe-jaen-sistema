@@ -70,8 +70,9 @@ class Settings(BaseSettings):
 
     # API
     cors_origins: list[str] = ["http://localhost:5173"]
-    # Demostración: carga al arrancar precios SINTÉTICOS de cooperativas («Cooperativa JAENPERU
-    # sintético A…F») si no hay ninguno. La bolsa y el tipo de cambio siguen siendo reales.
+    # Demostración: carga al arrancar precios SINTÉTICOS de compradores de Jaén («Villa
+    # Cofe (sintético)»…) si no hay o son de una versión anterior. La bolsa y el tipo de
+    # cambio siguen siendo reales.
     demo_cooperatives: bool = False
     # Webs del dólar en vivo (USD/PEN), cada minuto; si ninguna responde se usa el BCRP del día
     exchange_rate_sources: list[str] = ["yahoo", "tradingview"]

@@ -162,6 +162,6 @@ def test_cooperative_answer_uses_the_latest_price() -> None:
 
     answer = AnswerQuestion(KeywordLanguageModel(), gateway).execute("¿Cuánto paga CENFROCAFE?")
 
-    assert "CENFROCAFE (convencional): S/ 1100,00 el 04/11/2026" in answer.text
+    assert "CENFROCAFE: S/ 1100,00 el 04/11/2026" in answer.text
     assert "1090" not in answer.text
     assert is_grounded(answer.text, LOCAL)

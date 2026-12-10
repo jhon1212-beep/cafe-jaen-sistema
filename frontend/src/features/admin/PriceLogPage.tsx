@@ -1,5 +1,4 @@
 import { useState } from "react";
-import type { CoffeeType } from "../../shared/api/types";
 import { InfoNote } from "../../shared/components/InfoNote";
 import { StatusMessage } from "../../shared/components/StatusMessage";
 import { formatCents, formatDateTime, formatNumber, formatSoles } from "../../shared/format";
@@ -12,7 +11,7 @@ import { SourceRanking } from "./SourceRanking";
 import { SourceReadings } from "./SourceReadings";
 import { SourceName } from "../../shared/components/SourceName";
 
-const TYPES: CoffeeType[] = ["convencional", "organico", "especial"];
+import { REFERENCE_COFFEE } from "../../shared/coffee";
 const REFRESH_MS = 30_000; // el Recolector consulta cada minuto
 const PAGE = 100; // filas que se muestran antes de «Mostrar más»
 
@@ -162,22 +161,19 @@ function Stat({ label, value }: { label: string; value: string }) {
   );
 }
 
-/** Estimado en Jaén de los tres tipos de café (la bolsa es una sola para todos). */
+/** Estimado en Jaén de ese minuto (café convencional, calidad regular). */
 function LocalPrices({ entry }: { entry: PriceLogEntry }) {
   if (!entry.published) return null;
-  const known = TYPES.filter((type) => entry.local_soles[type] !== undefined);
-  if (known.length === 0) {
+  const local = entry.local_soles[REFERENCE_COFFEE];
+  if (local === undefined) {
     return <p className="price-log__locals muted">{texts.priceLog.noLocal}</p>;
   }
   return (
     <p className="price-log__locals">
       <span>{texts.priceLog.inJaen}</span>
-      {known.map((type) => (
-        <span key={type} className="price-log__local-chip">
-          {texts.local.coffeeTypes[type]}{" "}
-          <strong>{formatSoles(entry.local_soles[type] ?? 0)}</strong>
-        </span>
-      ))}
+      <span className="price-log__local-chip">
+        <strong>{formatSoles(local)}</strong>
+      </span>
     </p>
   );
 }
