@@ -6,7 +6,7 @@ from decimal import Decimal
 import pytest
 
 from market.application.export_local_prices import ExportLocalPrices, InvalidPeriodError
-from market.domain.local_price import CoffeeType, LocalPriceObservation
+from market.domain.local_price import CoffeeType, LocalPriceObservation, Quality
 from tests.fakes import LIMA, FixedClock, InMemoryPriceRepository
 
 NOW = datetime(2026, 11, 13, 16, 0, tzinfo=LIMA)
@@ -58,3 +58,22 @@ def test_daily_average_uses_last_price_of_each_real_cooperative(exports: ExportL
 def test_rejects_invalid_periods(exports: ExportLocalPrices, start: date, end: date) -> None:
     with pytest.raises(InvalidPeriodError):
         exports.observations(start, end)
+
+
+def test_daily_average_uses_only_the_reference_quality() -> None:
+    repo = InMemoryPriceRepository()
+    for quality, soles in ((Quality.REGULAR, "1000"), (Quality.GOOD, "1050")):
+        repo.add_local_observation(
+            LocalPriceObservation(
+                NOW,
+                "Coop. A",
+                CoffeeType.CONVENTIONAL,
+                Decimal(soles),
+                Decimal("970"),
+                quality=quality,
+            )
+        )
+
+    (day,) = ExportLocalPrices(repo, FixedClock(NOW)).daily(TODAY, TODAY)
+
+    assert day.average == Decimal("1000.00")

@@ -31,6 +31,8 @@ class LocalPriceRequest(BaseModel):
     cooperative: str = Field(min_length=1, max_length=80)
     coffee_type: str = Field(description="convencional, organico o especial")
     paid_soles: float = Field(gt=0, description="S/ por quintal")
+    quality: str = Field(default="regular", description="bueno, regular o corriente")
+    yield_pct: float | None = Field(default=None, description="Rendimiento (%) si se conoce")
 
 
 def build_market_router(

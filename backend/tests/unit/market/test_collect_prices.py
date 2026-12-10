@@ -173,3 +173,26 @@ def test_a_paused_web_is_recorded_as_paused_and_not_as_a_failure() -> None:
     readings = {r.source: r.status for r in repository.collections[0].readings}
     assert readings == {"Yahoo": ReadingStatus.USED, "TradingView": ReadingStatus.PAUSED}
     assert report.quotation_saved and not report.issues
+
+
+def test_a_quote_with_a_future_time_is_discarded() -> None:
+    repository = InMemoryPriceRepository()
+    future = OPEN.now() + timedelta(hours=10)  # p. ej. una web que da la hora en otra zona
+
+    report = build(
+        [source("Yahoo", live("300", future)), source("Stooq", live("300.20", AT))], repository
+    ).execute()
+
+    assert report.sources_ok == ["Stooq"]
+    assert any("futuro" in issue for issue in report.issues)
+    assert repository.live[0].sources == ("Stooq",)
+
+
+def test_no_collection_on_a_us_holiday() -> None:
+    repository = InMemoryPriceRepository()
+    thanksgiving = FixedClock(datetime(2026, 11, 26, 9, 0, tzinfo=LIMA))
+
+    report = build([source("Yahoo", live("300", AT))], repository, clock=thanksgiving).execute()
+
+    assert not report.quotation_saved
+    assert repository.live == []

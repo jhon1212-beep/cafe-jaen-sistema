@@ -157,15 +157,27 @@ function PriceBoard({ price, live, trend }: { price: LivePrice; live: boolean; t
             <span aria-hidden="true">{change >= 0 ? "▲" : "▼"}</span>
             <span>
               {change >= 0 ? texts.live.up : texts.live.down} {formatSoles(Math.abs(change))} (
-              {formatPercent(Math.abs(price.change_pct))}) {texts.live.sincePreviousClose}
+              {formatPercent(Math.abs(price.change_pct))}){" "}
+              {price.market_open
+                ? texts.live.sincePreviousClose
+                : texts.live.sessionOf(formatDate(price.date))}
             </span>
           </p>
         )}
         <p className={`pill pill--quiet ${price.market_open ? "pill--open" : ""}`}>
           <span className="pill__dot" aria-hidden="true" />
-          {price.market_open ? texts.live.openShort : texts.live.closedShort}
+          {price.market_open
+            ? texts.live.openShort
+            : price.market_holiday
+              ? texts.live.holidayShort
+              : texts.live.closedShort}
         </p>
       </div>
+      {price.market_holiday && (
+        <p className="banner" role="status">
+          {texts.live.holiday(price.market_holiday)}
+        </p>
+      )}
       {price.session && (
         <p className="footnote">{texts.live.session(price.session.opens, price.session.closes)}</p>
       )}

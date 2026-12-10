@@ -1,22 +1,14 @@
 import { motion } from "framer-motion";
 import { NavLink } from "react-router-dom";
-import { AdvisorIcon, ChartIcon, DecisionIcon, ForecastIcon, PriceIcon } from "../motion/icons";
 import { texts } from "../texts/es";
-
-const ITEMS = [
-  { to: "/", label: texts.nav.live, Icon: PriceIcon },
-  { to: "/grafico", label: texts.nav.chart, Icon: ChartIcon },
-  { to: "/vender", label: texts.nav.decision, Icon: DecisionIcon },
-  { to: "/pronostico", label: texts.nav.forecast, Icon: ForecastIcon },
-  { to: "/asesor", label: texts.nav.advisor, Icon: AdvisorIcon },
-];
+import { MAIN_ITEMS } from "./navItems";
 
 /** Navegación inferior: cualquier pantalla está a un solo toque (RNF02). */
 export function BottomNav() {
   return (
-    <nav className="bottom-nav" aria-label="Navegación principal">
+    <nav className="bottom-nav" aria-label={texts.nav.main}>
       <div className="bottom-nav__inner">
-        {ITEMS.map(({ to, label, Icon }) => (
+        {MAIN_ITEMS.map(({ to, label, Icon }) => (
           <NavLink key={to} to={to} end className="bottom-nav__item">
             {({ isActive }) => (
               <>

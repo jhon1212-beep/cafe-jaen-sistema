@@ -10,6 +10,7 @@ export interface LivePrice {
   unit: string;
   market: string;
   market_open: boolean;
+  market_holiday?: string | null; // feriado en EE. UU.: la bolsa no negocia hoy
   session?: { opens: string; closes: string } | null; // horario de hoy en hora de Lima
   stale: boolean;
   sources: string[];
@@ -41,7 +42,11 @@ export interface LocalPriceObservation {
   paid_soles: number;
   exchange_soles: number;
   ratio_pct: number;
+  quality?: Quality | null; // null: anotado antes de registrar la calidad (se toma como regular)
+  yield_pct?: number | null; // rendimiento (%) informado por el comprador
 }
+
+export type Quality = "bueno" | "regular" | "corriente";
 
 export interface HistoryPoint {
   date: string;

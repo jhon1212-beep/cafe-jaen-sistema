@@ -49,6 +49,12 @@ class AnalystAgent:
                     cooperative=str(message.content.get("cooperative", "")),
                     coffee_type=str(message.content.get("coffee_type", "")),
                     paid_soles=str(message.content.get("paid_soles", "")),
+                    quality=str(message.content.get("quality") or "regular"),
+                    yield_pct=(
+                        str(message.content["yield_pct"])
+                        if message.content.get("yield_pct") not in (None, "")
+                        else None
+                    ),
                 )
                 observation = self._record_local_price.execute(command)
                 return message.reply_inform(_observation_to_dict(observation, now.tzinfo), now)
@@ -91,6 +97,7 @@ def live_to_dict(
         "unit": "S/ por quintal de café verde (46 kg)",
         "market": "Bolsa de Nueva York (ICE), café arábica",
         "market_open": live.market_open,
+        "market_holiday": live.market_holiday,
         "stale": live.stale,
         "sources": list(live.sources),
         "local_estimates": [_estimate_to_dict(e) for e in live.local_estimates],
@@ -129,6 +136,8 @@ def _observation_to_dict(observation: LocalPriceObservation, zone: tzinfo | None
         "paid_soles": float(observation.paid_soles),
         "exchange_soles": float(observation.exchange_soles),
         "ratio_pct": float((observation.ratio * 100).quantize(Decimal("0.1"))),
+        "quality": observation.quality.value if observation.quality else None,
+        "yield_pct": float(observation.yield_pct) if observation.yield_pct is not None else None,
     }
 
 

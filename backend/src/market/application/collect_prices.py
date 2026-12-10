@@ -1,6 +1,7 @@
 import logging
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
+from datetime import timedelta
 from decimal import Decimal
 from statistics import median
 from typing import TypeVar
@@ -27,6 +28,8 @@ from shared.domain.ports.clock import Clock
 logger = logging.getLogger(__name__)
 T = TypeVar("T")
 MAX_ATTEMPTS = 3
+# Una web con la hora mal (otra zona horaria) no puede publicar un precio «del futuro»
+FUTURE_TOLERANCE = timedelta(minutes=5)
 
 
 @dataclass
@@ -155,8 +158,7 @@ class CollectPrices:
         paused: list[tuple[str, str]] = []
         for source in self._sources:
             try:
-                quotes.append(source.fetch_latest())
-                report.sources_ok.append(source.name)
+                quote = source.fetch_latest()
             except SourcePausedError as error:
                 # No se consultó para respetar el límite de esa web: no cuenta como falla
                 paused.append((source.name, str(error)))
@@ -164,6 +166,17 @@ class CollectPrices:
                 # Una web caída no detiene la recolección: se sigue con las demás
                 self._register_issue(report, f"{source.name}: {error}")
                 failures.append((source.name, str(error)))
+                continue
+            if quote.quoted_at > self._clock.now() + FUTURE_TOLERANCE:
+                problem = (
+                    f"la web dio una hora en el futuro ({quote.quoted_at:%Y-%m-%d %H:%M %Z}); "
+                    "se descarta"
+                )
+                self._register_issue(report, f"{source.name}: {problem}")
+                failures.append((source.name, problem))
+                continue
+            quotes.append(quote)
+            report.sources_ok.append(source.name)
         return quotes, failures, paused
 
     def _save(self, quote: LiveQuote) -> None:

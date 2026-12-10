@@ -68,6 +68,33 @@ def test_live_price_template_warns_when_market_is_closed() -> None:
     )
 
 
+def test_live_price_template_names_the_us_holiday() -> None:
+    data = {**LIVE, "market_open": False, "market_holiday": "Día de Acción de Gracias"}
+
+    text = template_answer("get_live_price", data)
+
+    assert "feriado en EE. UU. (Día de Acción de Gracias)" in text
+    assert is_grounded(text, data)
+
+
+def test_local_prices_template_uses_the_reference_quality() -> None:
+    def seen(quality: str | None, paid: float) -> dict[str, object]:
+        return {
+            "cooperative": "Coop. A",
+            "coffee_type": "convencional",
+            "observed_at": "2026-11-04T09:00:00-05:00",
+            "paid_soles": paid,
+            "ratio_pct": 90.0,
+            "quality": quality,
+        }
+
+    text = template_answer(
+        "get_local_prices", {"observations": [seen("bueno", 1050.0), seen("regular", 1000.0)]}
+    )
+
+    assert "S/ 1000,00" in text and "1050" not in text
+
+
 def test_detects_invented_price() -> None:
     assert not is_grounded("El quintal está a S/ 1250,00 hoy.", LIVE)
 

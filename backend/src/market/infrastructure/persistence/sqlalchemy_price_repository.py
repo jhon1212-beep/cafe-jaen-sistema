@@ -6,7 +6,7 @@ from decimal import Decimal
 from sqlalchemy import Row, delete, func, insert, select, update
 from sqlalchemy.orm import Session, sessionmaker
 
-from market.domain.local_price import CoffeeType, LocalPriceObservation
+from market.domain.local_price import CoffeeType, LocalPriceObservation, Quality
 from market.domain.quotation import ExchangeRate, LiveQuote, Quotation
 from market.domain.source_reading import (
     CollectionOutcome,
@@ -162,6 +162,8 @@ class SqlAlchemyPriceRepository:
                     coffee_type=observation.coffee_type.value,
                     paid_soles=observation.paid_soles,
                     exchange_soles=observation.exchange_soles,
+                    quality=observation.quality.value if observation.quality else None,
+                    yield_pct=observation.yield_pct,
                 )
                 .returning(local_price_observations.c.id)
             ).scalar_one()
@@ -208,6 +210,8 @@ class SqlAlchemyPriceRepository:
                         "coffee_type": o.coffee_type.value,
                         "paid_soles": o.paid_soles,
                         "exchange_soles": o.exchange_soles,
+                        "quality": o.quality.value if o.quality else None,
+                        "yield_pct": o.yield_pct,
                     }
                     for o in observations
                 ],
@@ -350,4 +354,6 @@ def _observation(row: Row) -> LocalPriceObservation:  # type: ignore[type-arg]
         Decimal(row.paid_soles),
         Decimal(row.exchange_soles),
         row.id,
+        Quality(row.quality) if row.quality else None,
+        Decimal(row.yield_pct) if row.yield_pct is not None else None,
     )

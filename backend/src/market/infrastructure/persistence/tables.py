@@ -75,6 +75,8 @@ local_price_observations = Table(
     Column("coffee_type", String(20), nullable=False),
     Column("paid_soles", Numeric(10, 2), nullable=False),
     Column("exchange_soles", Numeric(10, 2), nullable=False),
+    Column("quality", String(12), nullable=True),  # bueno, regular o corriente (HU12)
+    Column("yield_pct", Numeric(5, 2), nullable=True),  # rendimiento informado (%)
 )
 
 exchange_rates = Table(

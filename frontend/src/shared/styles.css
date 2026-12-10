@@ -1,25 +1,44 @@
 /*
- * Diseño «Cosecha» (v2): bloques de color vivos, letra grande y alto contraste para usar el
- * celular en la chacra (HU09, HU15). Cada color tiene un solo significado (ver docs/paleta.md).
+ * Diseño «Niebla & salvia» (v3): fondos suaves, verde salvia como color principal y texto oscuro
+ * para leer bien al sol (HU09, HU15). Cada color tiene un solo significado (ver docs/paleta.md).
+ * Los nombres antiguos de las variables (--espresso, --grano…) se conservan para no tocar cada
+ * regla: ahora apuntan a los tonos de la paleta nueva.
  */
 @import "@fontsource-variable/atkinson-hyperlegible-next";
 @import "@fontsource-variable/bricolage-grotesque";
 
 :root {
-  /* Paleta */
-  --espresso: #1a1208; /* texto, barra inferior, botones */
-  --grano: #ffc531; /* precio de la bolsa (lo más importante) */
-  --brote: #c6f36b; /* precio estimado en Jaén, «Vender ahora» */
-  --hoja: #087443; /* sube, bolsa abierta */
-  --hoja-clara: #e2f7c4;
-  --cereza: #c62a20; /* baja, en vivo, errores */
-  --cereza-clara: #ffe1dc;
-  --cielo: #2456d6; /* «Esperar», foco del teclado */
-  --cielo-clara: #dde7ff;
-  --niebla: #f4f4ef; /* fondo */
-  --papel: #ffffff; /* superficies */
-  --corteza: #5f574d; /* texto secundario */
-  --linea: #e3e1d8; /* bordes */
+  /* Paleta «Niebla & salvia» */
+  --bg: #f5f7f2; /* fondo */
+  --surface: #ffffff; /* tarjetas */
+  --ink: #19372e; /* texto principal */
+  --muted: #60746a; /* texto secundario */
+  --primary: #315d4c; /* precio de la bolsa, botones */
+  --primary-strong: #284d40; /* hover de botones */
+  --soft: #e4efe7; /* precio estimado en Jaén, superficies suaves */
+  --accent: #c69b61; /* detalles cálidos (café) */
+  --warm: #faf0de; /* avisos */
+  --border: #dbe6dc; /* bordes */
+  --positive: #267451; /* sube, bolsa abierta */
+  --negative: #aa534c; /* baja, errores */
+  --info: #416f86; /* «Esperar», enlaces, foco */
+  --nav: #284d40; /* barra de navegación */
+  --sombra: 0 1px 2px rgba(25, 55, 46, 0.05), 0 10px 30px -18px rgba(25, 55, 46, 0.28);
+
+  /* Nombres heredados (v2) → tonos v3 */
+  --espresso: var(--ink);
+  --grano: #f1e3cb; /* realce cálido suave (antes amarillo) */
+  --brote: var(--soft);
+  --hoja: var(--positive);
+  --hoja-clara: #dcefe3;
+  --cereza: var(--negative);
+  --cereza-clara: #f6e4e2;
+  --cielo: var(--info);
+  --cielo-clara: #e3edf2;
+  --niebla: var(--bg);
+  --papel: var(--surface);
+  --corteza: var(--muted);
+  --linea: var(--border);
 
   --display: "Bricolage Grotesque Variable", "Atkinson Hyperlegible Next Variable", sans-serif;
   --radio-xl: 28px;
@@ -151,7 +170,7 @@ a {
   padding: 0.3rem;
   background: var(--espresso);
   border-radius: 999px;
-  box-shadow: 0 12px 30px -12px rgba(26, 18, 8, 0.55);
+  box-shadow: 0 12px 30px -12px rgba(25, 55, 46, 0.55);
 }
 .bottom-nav__item {
   position: relative;
@@ -161,7 +180,7 @@ a {
   align-items: center;
   gap: 0.1rem;
   padding: 0.45rem 0 0.4rem;
-  color: #d8d1c4;
+  color: #cfe0d6;
   text-decoration: none;
   font-size: 0.9rem; /* 16 px: ningún texto por debajo de 16 px (PA-09-1) */
   border-radius: 999px;
@@ -292,7 +311,7 @@ a {
 }
 .tile--grano .muted,
 .tile--brote .muted {
-  color: #3d362c;
+  color: #2c4a3f;
 }
 .up {
   color: var(--hoja);
@@ -400,7 +419,7 @@ a {
   line-height: 1.25;
 }
 .pill--quiet {
-  background: rgba(26, 18, 8, 0.08);
+  background: rgba(25, 55, 46, 0.08);
   font-weight: 650;
 }
 .pill__dot {
@@ -527,7 +546,7 @@ a {
   border-radius: 24px; /* si las opciones pasan a dos filas, el contorno sigue viéndose bien */
 }
 .tile .segmented {
-  background: rgba(26, 18, 8, 0.08);
+  background: rgba(25, 55, 46, 0.08);
 }
 .segmented__option {
   position: relative;
@@ -542,7 +561,7 @@ a {
   cursor: pointer;
 }
 .tile .segmented__option {
-  color: #3d362c;
+  color: #2c4a3f;
 }
 .segmented__option[aria-pressed="true"] {
   color: var(--papel) !important;
@@ -574,7 +593,7 @@ a {
 .skeleton__block {
   height: 7rem;
   border-radius: var(--radio-xl);
-  background: linear-gradient(90deg, #ebeae3 0%, #f8f7f2 50%, #ebeae3 100%);
+  background: linear-gradient(90deg, #e8eee8 0%, #f7faf6 50%, #e8eee8 100%);
   background-size: 200% 100%;
   animation: shimmer 1.4s ease-in-out infinite;
 }
@@ -590,7 +609,7 @@ a {
   }
 }
 .banner {
-  background: rgba(26, 18, 8, 0.07);
+  background: rgba(25, 55, 46, 0.07);
   color: var(--espresso);
   padding: 0.75rem 1rem;
   border-radius: var(--radio-chico);
@@ -918,7 +937,7 @@ a {
   padding: 0.35rem 0.9rem;
   border: 0;
   border-radius: 999px;
-  background: rgba(26, 18, 8, 0.08);
+  background: rgba(25, 55, 46, 0.08);
   color: inherit;
   font: inherit;
   font-weight: 700;
@@ -1022,7 +1041,7 @@ a {
   overflow-wrap: anywhere;
 }
 .coop-prices__name small {
-  color: #3d362c;
+  color: #2c4a3f;
 }
 .coop-prices__value {
   display: grid;
@@ -1786,7 +1805,7 @@ a.button {
   background: var(--grano);
 }
 .form .segmented__option[aria-pressed="true"] {
-  color: var(--espresso) !important;
+  color: #fff !important;
 }
 .export-card .muted {
   margin-top: 0;
@@ -1868,5 +1887,612 @@ a.button {
   }
   .admin-tabs {
     grid-template-columns: repeat(6, 1fr);
+  }
+}
+
+/* =====================================================================================
+ * «Niebla & salvia» (v3): capa visual moderna y suave. Va al final para reemplazar el look
+ * «Cosecha» sin tocar la estructura de cada pantalla. Texto mínimo 16 px, botones de 44 px.
+ * ===================================================================================== */
+body {
+  color: var(--ink);
+  background: radial-gradient(1200px 500px at 100% -10%, #e9f1ea 0%, transparent 60%), var(--bg);
+  background-attachment: fixed;
+}
+h1 {
+  color: var(--ink);
+  font-size: clamp(1.75rem, 6.5vw, 2.3rem);
+  letter-spacing: -0.025em;
+}
+h2 {
+  color: var(--ink);
+}
+:focus-visible {
+  outline-color: var(--info);
+}
+a {
+  color: var(--primary);
+}
+img,
+svg {
+  max-width: 100%;
+}
+/* Nada se sale de la pantalla: los textos largos (nombres, correos) se cortan donde haga falta */
+.content,
+.card,
+.tile {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+.participants__actions .agent-chip {
+  white-space: nowrap;
+}
+
+/* ---------- Cabecera ---------- */
+.header {
+  flex-wrap: wrap;
+  row-gap: 0.4rem;
+  padding-top: 0.75rem;
+  padding-bottom: 0.6rem;
+}
+.header .profile-bar {
+  order: 3;
+  flex-basis: 100%;
+  margin: 0;
+  padding: 0;
+  max-width: none;
+}
+.brand {
+  color: var(--ink);
+  gap: 0.6rem;
+}
+.brand__logo {
+  padding: 0.2rem;
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: var(--sombra);
+}
+.header__actions {
+  gap: 0.5rem;
+}
+.header__actions .link-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 44px;
+  padding: 0 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 650;
+  text-decoration: none;
+}
+.header__actions .link-button:hover {
+  border-color: var(--primary);
+}
+.profile-bar strong {
+  color: var(--ink);
+}
+.role-chip {
+  color: var(--primary);
+  background: var(--soft);
+}
+.role-chip--admin,
+.role-chip--farmer {
+  color: #fff;
+  background: var(--primary);
+}
+
+/* ---------- Barra inferior (celular) ---------- */
+.bottom-nav__inner {
+  background: var(--nav);
+  border-radius: 26px;
+  padding: 0.35rem;
+  box-shadow: 0 18px 40px -18px rgba(25, 55, 46, 0.7);
+}
+.bottom-nav__item {
+  min-height: 52px;
+  justify-content: center;
+  color: #d9e7de;
+  border-radius: 20px;
+}
+.bottom-nav__item.active {
+  color: var(--primary);
+}
+.bottom-nav__pill {
+  background: var(--surface);
+  border-radius: 20px;
+}
+
+/* ---------- Tarjetas y bloques ---------- */
+.card,
+.tile,
+.stat,
+.reference,
+.admin-tabs,
+.segmented {
+  border: 1px solid var(--border);
+  box-shadow: var(--sombra);
+}
+.card {
+  border-radius: 22px;
+}
+.tile {
+  border-radius: 26px;
+}
+/* Precio de la bolsa: el bloque principal, verde salvia con texto blanco */
+.tile--grano {
+  background: linear-gradient(160deg, #3a6b58 0%, var(--primary) 55%, var(--nav) 100%);
+  border-color: transparent;
+  color: #fff;
+}
+.tile--grano .tile__label,
+.tile--grano .price-unit {
+  color: #e6f0ea;
+  opacity: 1;
+}
+.tile--grano .muted,
+.tile--grano .footnote {
+  color: #d6e6dc;
+}
+.tile--grano .pill {
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+}
+.tile--grano .pill--up {
+  background: #e3f3e8;
+  color: var(--positive);
+}
+.tile--grano .pill--down {
+  background: #f8e6e4;
+  color: #8f3f39; /* 5,6:1 sobre su fondo */
+}
+.tile--grano .pill--quiet {
+  background: rgba(255, 255, 255, 0.12);
+  color: #f1f6f2;
+}
+.tile--grano .pill--open .pill__dot {
+  background: #8fd6ac;
+}
+.tile--grano .pill__dot {
+  background: #f0b3ac;
+}
+.tile--grano .banner {
+  background: var(--warm);
+  color: var(--ink);
+}
+.tile--grano .sparkline {
+  color: #ffffff;
+}
+.tile--grano .price-flash--up {
+  background: rgba(255, 255, 255, 0.18);
+}
+.tile--grano .info-note__toggle {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.14);
+}
+.tile--grano .info-note__content {
+  background: var(--surface);
+  color: var(--ink);
+}
+/* Estimado en Jaén: verde muy suave */
+.tile--brote {
+  background: var(--soft);
+  border-color: #d3e4d8;
+}
+.tile--grano .muted,
+.tile--brote .muted {
+  color: #2c4a3f;
+}
+.tile--brote .segmented,
+.tile .segmented {
+  background: rgba(255, 255, 255, 0.7);
+  box-shadow: none;
+  border-color: #d3e4d8;
+}
+/* Accesos a «¿Vendo?» y «7 días» */
+.tile--espresso {
+  background: var(--nav);
+  border-color: transparent;
+}
+.tile--espresso .tile-link__icon {
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+}
+.tile:not(.tile--espresso) .tile-link__icon {
+  background: var(--soft);
+  color: var(--primary);
+}
+.tile-link {
+  min-height: 8.5rem;
+}
+.tile--cielo {
+  background: var(--cielo-clara);
+  border-color: #d3e2ea;
+}
+
+/* ---------- Pastillas, avisos y estados ---------- */
+.pill {
+  background: var(--surface);
+  border: 1px solid transparent;
+}
+.pill--quiet {
+  background: var(--soft);
+}
+.banner {
+  background: var(--soft);
+  color: var(--ink);
+  border-radius: 16px;
+}
+.banner--warning {
+  background: var(--warm);
+  border: 1px solid #efdcb9;
+}
+.banner--error {
+  background: var(--cereza-clara);
+}
+
+/* ---------- Formularios y botones ---------- */
+.form input,
+.form textarea,
+.form select,
+.inline-form input,
+.price-log__day input {
+  min-height: 48px;
+  border: 1px solid #c9d8cd;
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--ink);
+  max-width: 100%;
+}
+.form input:focus,
+.form textarea:focus,
+.form select:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 4px rgba(49, 93, 76, 0.15);
+}
+.form label small {
+  font-weight: 400;
+}
+.checkbox input,
+.form .checkbox input {
+  flex: none;
+  width: 1.6rem;
+  height: 1.6rem;
+  min-height: 0;
+  accent-color: var(--primary);
+}
+.observation .muted strong {
+  white-space: nowrap;
+}
+.button {
+  min-height: 48px;
+  border-radius: 14px;
+  background: var(--primary);
+  color: #fff;
+  font-weight: 750;
+  box-shadow: 0 8px 18px -12px rgba(49, 93, 76, 0.9);
+  transition:
+    background-color 0.15s ease,
+    transform 0.15s ease;
+}
+.button:hover:not(:disabled) {
+  background: var(--primary-strong);
+}
+.button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+.button:disabled {
+  opacity: 1;
+  background: #b9cbbf;
+  color: #f4f8f5;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+.button--secondary {
+  background: var(--surface);
+  color: var(--primary);
+  border: 1px solid #bcd1c3;
+  box-shadow: none;
+}
+.button--secondary:hover:not(:disabled) {
+  background: var(--soft);
+}
+.button--danger {
+  background: var(--negative);
+  border-color: var(--negative);
+  color: #fff;
+}
+.icon-button {
+  min-width: 44px;
+  min-height: 44px;
+  background: var(--soft);
+  color: var(--primary);
+}
+.form__link,
+.inline-link,
+.price-log__toggle,
+.source-name {
+  color: var(--info);
+}
+
+/* Control segmentado (Hoy / 30 / 90, General / Por cooperativa…) */
+.segmented {
+  background: #eaf1ec;
+  border-radius: 16px;
+  box-shadow: none;
+}
+.segmented__option {
+  min-height: 44px;
+  border-radius: 12px;
+  color: #4c6157; /* 5,5:1 sobre el gris verdoso */
+}
+.tile .segmented__option {
+  color: #2c4a3f;
+}
+.segmented__pill,
+.form .segmented__pill {
+  background: var(--primary);
+  border-radius: 12px;
+  box-shadow: 0 6px 14px -10px rgba(25, 55, 46, 0.9);
+}
+
+/* ---------- Pronóstico, decisión, asesor ---------- */
+.forecast__band {
+  background: #e3cfac;
+}
+.forecast__dot {
+  background: var(--primary);
+}
+.verdict-icon {
+  background: var(--primary);
+}
+.bubble--user,
+.chat__bubble--mine {
+  background: var(--primary);
+  color: #fff;
+}
+.bubble--advisor,
+.chat__bubble {
+  border: 1px solid var(--border);
+}
+.chip {
+  background: var(--soft);
+  color: var(--primary);
+  border: 1px solid #d3e4d8;
+  min-height: 44px;
+}
+.agent-chip {
+  background: var(--warm);
+}
+.agent-chip--strategist {
+  background: var(--primary);
+}
+
+/* ---------- Equipo ---------- */
+.admin-tabs {
+  border-radius: 18px;
+}
+.admin-tabs__link {
+  min-height: 48px;
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.admin-tabs__link.active {
+  background: var(--primary);
+  color: #fff;
+}
+.reference {
+  background: var(--warm);
+  border-color: #efdcb9;
+  color: var(--ink);
+}
+.reference__chips li {
+  background: var(--surface);
+  color: var(--primary);
+  border: 1px solid #e6d3b0;
+}
+.new-codes {
+  background: var(--soft);
+}
+.codes__team,
+.codes__item--used {
+  background: var(--soft);
+  color: var(--primary);
+}
+.badge {
+  background: var(--negative);
+}
+
+/* Auth: portada y formulario centrados */
+.auth {
+  padding-bottom: 3rem;
+}
+.auth .card {
+  box-shadow: 0 30px 60px -40px rgba(25, 55, 46, 0.5);
+}
+
+/* Formularios y lista lado a lado solo en pantallas anchas */
+.split {
+  display: block;
+}
+
+/* ---------- Menú lateral (PC) ---------- */
+.sidenav {
+  display: none;
+}
+
+/* Celulares angostos: nada se corta ni obliga a desplazar a los lados */
+@media (max-width: 380px) {
+  .header__actions .link-button {
+    padding: 0 0.7rem;
+  }
+  .brand {
+    font-size: 1.1rem;
+  }
+  .price {
+    font-size: clamp(2.6rem, 14.5vw, 3.4rem);
+  }
+}
+
+/* Tablet vertical */
+@media (min-width: 640px) {
+  .bento {
+    gap: 1rem;
+  }
+}
+
+/* PC y tablet horizontal: menú lateral fijo, sin barra inferior y contenido a lo ancho */
+@media (min-width: 1024px) {
+  .layout {
+    flex-direction: row;
+    align-items: flex-start;
+  }
+  .sidenav {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 11;
+    width: 16.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    overflow-y: auto;
+    padding: 1.5rem 1rem;
+    background: var(--nav);
+    color: #fff;
+  }
+  .sidenav .brand {
+    color: #fff;
+    padding: 0 0.5rem;
+  }
+  .sidenav .brand__logo {
+    box-shadow: none;
+  }
+  .sidenav__nav {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+  .sidenav__group {
+    margin: 1rem 0.75rem 0.4rem;
+    font-size: 0.9rem;
+    font-weight: 750;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #a9c4b4;
+  }
+  .sidenav__group:first-child {
+    margin-top: 0;
+  }
+  .sidenav__link {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 46px;
+    padding: 0 0.85rem;
+    border-radius: 14px;
+    color: #e4efe7;
+    font-weight: 650;
+    text-decoration: none;
+    transition: background-color 0.15s ease;
+  }
+  .sidenav__link svg {
+    width: 1.3rem;
+    height: 1.3rem;
+    flex: none;
+  }
+  .sidenav__link:hover {
+    background: rgba(255, 255, 255, 0.08);
+  }
+  .sidenav__link.active {
+    background: rgba(255, 255, 255, 0.16);
+    color: #fff;
+  }
+  .sidenav__link:focus-visible {
+    outline-color: #fff;
+  }
+  .layout__main {
+    flex: 1;
+    min-width: 0;
+    margin-left: 16.5rem;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+  .bottom-nav,
+  .admin-tabs,
+  .header .brand {
+    display: none;
+  }
+  .header,
+  .content,
+  .layout:has(.admin-tabs) .header,
+  .layout:has(.admin-tabs) .content {
+    max-width: 1120px;
+    padding-inline: 2.5rem;
+  }
+  .content {
+    padding-bottom: 3rem;
+  }
+  .header {
+    position: sticky;
+    top: 0;
+    z-index: 9;
+    padding-top: 1rem;
+    padding-bottom: 0.75rem;
+    background: rgba(245, 247, 242, 0.86);
+    backdrop-filter: saturate(1.4) blur(12px);
+    -webkit-backdrop-filter: saturate(1.4) blur(12px);
+  }
+  .header .profile-bar {
+    order: 0;
+    flex-basis: auto;
+    width: auto;
+    margin-right: auto;
+  }
+  /* Precio: bolsa y Jaén lado a lado; los accesos debajo */
+  .bento {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.25rem;
+    align-items: start;
+  }
+  .tile--half {
+    grid-column: span 2;
+  }
+  .split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 1.5rem;
+    align-items: start;
+  }
+}
+
+/* Ingreso, registro y verificación en PC: portada a la izquierda y formulario a la derecha */
+@media (min-width: 1024px) {
+  .content.auth {
+    max-width: 1080px;
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    grid-auto-rows: min-content;
+    column-gap: 3.5rem;
+    align-content: center;
+    padding: 3rem 2.5rem;
+  }
+  .content.auth > * {
+    grid-column: 2;
+  }
+  .content.auth > .auth__hero {
+    grid-column: 1;
+    grid-row: 1 / span 12;
+    align-self: center;
+    margin: 0;
+  }
+  .content.auth > h1 {
+    margin-top: 0;
   }
 }

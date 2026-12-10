@@ -18,9 +18,10 @@ import { texts } from "../../shared/texts/es";
 import { delayMinutes, tickDay, tickTime, timeTicks, toTimed, tooltipLabel } from "./chartAxis";
 
 const PERIODS: HistoryPeriod[] = ["today", "30", "90"];
-const INK = "#1a1208";
-const GRANO = "#ffc531";
-const MUTED = "#5f574d";
+// Mismos tonos que la paleta «Niebla & salvia» (styles.css)
+const INK = "#315d4c";
+const FILL = "#315d4c";
+const MUTED = "#60746a";
 
 /** HU04: gráfico tipo bolsa: hoy minuto a minuto, o los cierres de 30 y 90 días. */
 export function ChartPage() {
@@ -54,11 +55,11 @@ export function ChartPage() {
               <AreaChart data={timed}>
                 <defs>
                   <linearGradient id="priceFill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor={GRANO} stopOpacity={0.9} />
-                    <stop offset="100%" stopColor={GRANO} stopOpacity={0.05} />
+                    <stop offset="0%" stopColor={FILL} stopOpacity={0.28} />
+                    <stop offset="100%" stopColor={FILL} stopOpacity={0.02} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid vertical={false} stroke="#e3e1d8" />
+                <CartesianGrid vertical={false} stroke="#dbe6dc" />
                 <XAxis
                   dataKey="at"
                   type="number"

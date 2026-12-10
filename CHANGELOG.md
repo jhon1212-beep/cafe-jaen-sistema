@@ -4,6 +4,36 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). C
 corresponde a la entrega de una iteración XP del plan v3.0/v4.0 (precio mundial en vivo y
 recomendación de venta).
 
+## [v1.14] — Diseño «Niebla & salvia», feriados de la bolsa y calidad del comprador
+
+### Agregado
+- **Feriados de la bolsa de Nueva York.** El café C no se negocia en los feriados de ICE
+  Futures U.S. (Año Nuevo, Martin Luther King, Presidentes, Viernes Santo, Memorial Day,
+  Juneteenth, Independencia, Trabajo, Acción de Gracias y Navidad; calendario oficial 2026 y las
+  mismas reglas para los años siguientes). Ese día la app muestra «Bolsa cerrada (feriado en
+  EE. UU.)» con el nombre del feriado, no muestra «En vivo», el Recolector no consulta las webs y
+  el asesor lo menciona (`market_holiday` en `GET /api/prices/live`).
+- **Calidad y rendimiento de cada precio de comprador.** En «Equipo → Precios» se anota la
+  calidad que dio el comprador (bueno, regular o corriente) y, si la dio, el rendimiento (%).
+  El estimado en Jaén usa solo la calidad regular (los precios anteriores, sin calidad, cuentan
+  como regulares). Ambos campos salen en la lista y en el CSV de detalle (migración 0015).
+- **Menú lateral en PC (≥ 1024 px)** con «General» y, para el equipo, «Administración».
+
+### Cambiado
+- **Diseño v3 «Niebla & salvia»** (`docs/paleta.md`): fondos suaves, verde salvia, tarjetas
+  con borde y sombra ligera, barra inferior verde con la pestaña activa en blanco. Mismas rutas,
+  textos y funciones; texto mínimo 16 px, botones de 44 px o más y contraste AA o superior.
+- **Pantallas adaptables:** sin desplazamiento horizontal de 360 a 1280 px; en PC la bolsa y el
+  estimado en Jaén van lado a lado, el formulario de precios y lo anotado en dos columnas, y el
+  ingreso con la portada a la izquierda.
+- Con la bolsa cerrada, la variación dice «en la sesión del {fecha}» en lugar de «desde el
+  cierre anterior», para no presentar la subida de la última sesión como si fuera de hoy.
+- El campo del formulario de precios dice «Comprador (cooperativa, asociación o empresa)».
+
+### Corregido
+- Una web que publica la cotización con una hora en el futuro (otra zona horaria) se descarta y
+  queda registrada como falla; antes el precio podía mostrarse como «hace 0 min».
+
 ## [v1.13] — Ajustes tras las entrevistas y la revisión del informe
 
 ### Agregado
