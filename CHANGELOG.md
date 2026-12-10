@@ -24,10 +24,6 @@ recomendación de venta).
 - **«Descargar precios para la tesis»** sube arriba de «Equipo → Precios», con fechas y botones
   en una sola fila en PC.
 
-### Agregado
-- **Selector «Cooperativas ya agregadas»** arriba del catálogo: se elige una para verla,
-  editarla o quitarla sin bajar hasta la lista.
-
 ## [v1.14] — Diseño «Niebla & salvia», feriados de la bolsa y calidad del comprador
 
 ### Agregado

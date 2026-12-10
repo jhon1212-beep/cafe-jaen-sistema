@@ -24,50 +24,12 @@ export function CooperativesPage() {
     "/admin/cooperatives",
   );
   const [message, setMessage] = useState<string | null>(null);
-  const [selectedId, setSelectedId] = useState("");
-  const cooperatives = data?.cooperatives ?? [];
-  const selected = cooperatives.find((c) => String(c.id) === selectedId);
 
   return (
     <section>
       <AdminTabs />
       <h1>{texts.cooperatives.title}</h1>
       <p className="muted">{texts.cooperatives.intro}</p>
-      {message && (
-        <p className="up" role="status">
-          {message}
-        </p>
-      )}
-      {/* Elegir una ya agregada para revisarla, editarla o quitarla sin bajar hasta la lista */}
-      {cooperatives.length > 0 && (
-        <article className="form card">
-          <label>
-            {texts.cooperatives.pick(cooperatives.length)}
-            <select value={selectedId} onChange={(e) => setSelectedId(e.target.value)}>
-              <option value="">{texts.cooperatives.pickPlaceholder}</option>
-              {cooperatives.map((c) => (
-                <option key={c.id} value={String(c.id)}>
-                  {c.active ? c.name : `${c.name} (${texts.cooperatives.archived.toLowerCase()})`}
-                </option>
-              ))}
-            </select>
-          </label>
-          {selected && (
-            <ul className="observations">
-              <CooperativeRow
-                key={selected.id}
-                cooperative={selected}
-                startEditing
-                onChanged={(text) => {
-                  setMessage(text);
-                  setSelectedId("");
-                  reload();
-                }}
-              />
-            </ul>
-          )}
-        </article>
-      )}
       <CooperativeEditor
         initial={EMPTY}
         submitLabel={texts.cooperatives.add}
@@ -77,6 +39,11 @@ export function CooperativesPage() {
           reload();
         }}
       />
+      {message && (
+        <p className="up" role="status">
+          {message}
+        </p>
+      )}
       <StatusMessage loading={loading} error={error} onRetry={reload} />
       <SyntheticDataCard onChanged={reload} />
       {data && <h2 className="card__title">{texts.cooperatives.allTitle}</h2>}
@@ -101,13 +68,11 @@ export function CooperativesPage() {
 function CooperativeRow({
   cooperative: c,
   onChanged,
-  startEditing = false,
 }: {
   cooperative: Cooperative;
   onChanged: (message: string) => void;
-  startEditing?: boolean;
 }) {
-  const [editing, setEditing] = useState(startEditing);
+  const [editing, setEditing] = useState(false);
   const [error, setError] = useState<ApiError | null>(null);
 
   const remove = async () => {

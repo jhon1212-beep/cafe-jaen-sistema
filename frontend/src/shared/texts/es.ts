@@ -173,8 +173,6 @@ export const texts = {
     intro:
       "Las cooperativas que consultamos. Solo las activas aparecen al anotar precios; al quitar una que ya tiene precios, se archiva para no perder su historial.",
     add: "Agregar cooperativa",
-    pick: (n: number) => `Cooperativas ya agregadas (${n})`,
-    pickPlaceholder: "Elige una para ver o editar",
     allTitle: "Todas las cooperativas",
     name: "Nombre",
     location: "Ubicación",
