@@ -43,3 +43,30 @@ def test_session_in_lima_follows_new_york_daylight_saving(
     start, end = MarketHours().session_in(day, LIMA)
 
     assert (f"{start:%H:%M}", f"{end:%H:%M}") == (opens, closes)
+
+
+@pytest.mark.parametrize(
+    ("day", "name"),
+    [
+        (date(2026, 11, 26), "Día de Acción de Gracias"),
+        (date(2026, 4, 3), "Viernes Santo"),
+        (date(2026, 7, 3), "Día de la Independencia"),  # el 4 cayó sábado
+        (date(2026, 1, 19), "Día de Martin Luther King"),
+        (date(2026, 12, 25), "Navidad"),
+        (date(2027, 3, 26), "Viernes Santo"),
+    ],
+)
+def test_knows_ice_coffee_holidays(day: date, name: str) -> None:
+    assert MarketHours.holiday(day) == name
+
+
+def test_market_is_closed_on_a_us_holiday_even_at_trading_hours() -> None:
+    thanksgiving = datetime(2026, 11, 26, 9, 0, tzinfo=LIMA)  # jueves, 09:00 en Nueva York
+    assert MarketHours().is_open(thanksgiving) is False
+    assert MarketHours().holiday_at(thanksgiving) == "Día de Acción de Gracias"
+
+
+def test_canadian_holidays_do_not_close_the_coffee_market() -> None:
+    # 12/10/2026 (Acción de Gracias en Canadá) y 11/11 (Veteranos): ICE sí negocia café
+    assert MarketHours().is_open(datetime(2026, 10, 12, 9, 0, tzinfo=LIMA)) is True
+    assert MarketHours.holiday(date(2026, 11, 11)) is None

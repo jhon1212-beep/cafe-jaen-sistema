@@ -91,6 +91,7 @@ def live_to_dict(
         "unit": "S/ por quintal de café verde (46 kg)",
         "market": "Bolsa de Nueva York (ICE), café arábica",
         "market_open": live.market_open,
+        "market_holiday": live.market_holiday,
         "stale": live.stale,
         "sources": list(live.sources),
         "local_estimates": [_estimate_to_dict(e) for e in live.local_estimates],

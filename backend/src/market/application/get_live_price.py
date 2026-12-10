@@ -56,6 +56,7 @@ class GetLivePrice:
             exchange_rate=rate.soles_per_dollar,
             exchange_source=rate.source,
             exchange_rated_at=rate.rated_at,
+            market_holiday=self._market_hours.holiday_at(now),
         )
 
     def _latest_quote(self) -> LiveQuote:
